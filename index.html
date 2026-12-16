@@ -45,7 +45,7 @@ button{font:inherit;color:inherit}
 @keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 @keyframes cue{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 /* Bühne und Karten */
-.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);max-width:1400px;margin:0 auto;border-top:1px solid var(--line)}
+.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);max-width:1400px;margin:0 auto}
 .steps{grid-column:1;grid-row:1;padding:0 clamp(16px,4vw,64px)}
 .stage{grid-column:2;grid-row:1;position:sticky;top:58px;height:calc(100vh - 58px);background:var(--stage);overflow:hidden}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
@@ -129,7 +129,7 @@ footer{max-width:1200px;margin:0 auto;padding:32px max(5vw,16px) 56px;color:var(
  .stage{position:sticky;top:54px;height:46vh;z-index:2;border-bottom:1px solid var(--line)}
  .steps{position:relative;z-index:1;padding:0 16px}
  .step{min-height:78vh;padding:4vh 0;justify-content:center}
- .step:first-child{min-height:62vh}.step:last-child{min-height:90vh}
+ .step:first-child{min-height:0;padding:3vh 0 18vh}.step:last-child{min-height:90vh}
  .card{max-width:none;padding:22px 20px}
  .step:not(.on) .card.in{opacity:1}
  .ohint{display:none}.olab{top:14px;left:16px;font-size:15px}.oleg{left:16px;right:16px;bottom:12px;font-size:13px;gap:2px 14px}.stage .scale{right:16px;top:16px;bottom:auto}.afig .scale{right:16px;bottom:12px}
@@ -144,7 +144,7 @@ footer{max-width:1200px;margin:0 auto;padding:32px max(5vw,16px) 56px;color:var(
 <body>
 <nav class="topbar" aria-label="Navigation">
  <div class="tbi">
-  <a class="brand" href="#top"><i></i>Das Orbitalmodell</a>
+  <a class="brand" href="#modell"><i></i>Das Orbitalmodell</a>
   <div class="menu">
    <button id="mbtn" aria-expanded="false" aria-controls="mlist">Themen ▾</button>
    <ul class="mlist" id="mlist" hidden>
@@ -157,12 +157,6 @@ footer{max-width:1200px;margin:0 auto;padding:32px max(5vw,16px) 56px;color:var(
  </div>
  <div class="prog" id="prog"></div>
 </nav>
-
-<header class="hero" id="top">
- <h1>Das Orbital&shy;modell</h1>
- <p>Wo ist das Elektron im Atom? Eine Erklärung in zwölf Schritten.</p>
- <div class="cue">Scrollen<span></span></div>
-</header>
 
 <section class="story" id="modell" aria-label="Das Orbitalmodell Schritt für Schritt">
  <div class="stage" id="stage">
@@ -417,7 +411,7 @@ function activate(k){if(k===act)return;act=k;stepEls.forEach((el,q)=>el.classLis
  if(st.free)setState(FS);else if(st.cyc){cyI=0;cyShow(st);if(!RM)cyT=setInterval(()=>{cyI=(cyI+1)%st.list.length;cyShow(st)},3200)}else setState({...st,phase:true})}
 function pick(){const mob=innerWidth<900,y=mob?innerHeight*.77:innerHeight*.5;let best=-1,bd=1e9;
  stepEls.forEach((el,q)=>{const r=el.querySelector('.card').getBoundingClientRect();if(r.bottom<(mob?innerHeight*.48:0)||r.top>innerHeight)return;const d=Math.abs((r.top+r.bottom)/2-y);if(d<bd){bd=d;best=q}});
- if(best<0)best=scrollY<stg.parentElement.offsetTop?0:Math.max(act,0);activate(best)}
+ if(best<0)best=Math.max(act,0);activate(best)}
 const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}},{threshold:.15});
 document.querySelectorAll('.card,.rv').forEach(el=>RM?el.classList.add('in'):io.observe(el));
 // Saite in Karte 5
