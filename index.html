@@ -51,6 +51,7 @@ button{font:inherit;color:inherit}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
 .stage canvas:active{cursor:grabbing}
 .olab{position:absolute;top:20px;left:22px;font-weight:600;font-size:16px;transition:opacity .4s}
+.ocnt{position:absolute;top:46px;left:22px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;transition:opacity .4s}
 .ohint{position:absolute;top:22px;right:22px;font-size:13px;color:var(--mute)}
 .oleg{position:absolute;left:22px;bottom:20px;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mute);transition:opacity .4s}
 .oleg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:-1px}
@@ -132,7 +133,7 @@ footer{max-width:1200px;margin:0 auto;padding:32px max(5vw,16px) 56px;color:var(
  .step:first-child{min-height:0;padding:3vh 0 18vh}.step:last-child{min-height:90vh}
  .card{max-width:none;padding:22px 20px}
  .step:not(.on) .card.in{opacity:1}
- .ohint{display:none}.olab{top:14px;left:16px;font-size:15px}.oleg{left:16px;right:16px;bottom:12px;font-size:13px;gap:2px 14px}.stage .scale{right:16px;top:16px;bottom:auto}.afig .scale{right:16px;bottom:12px}
+ .ohint{display:none}.olab{top:14px;left:16px;font-size:15px}.ocnt{top:38px;left:16px;font-size:13px}.oleg{left:16px;right:16px;bottom:12px;font-size:13px;gap:2px 14px}.stage .scale{right:16px;top:16px;bottom:auto}.afig .scale{right:16px;bottom:12px}
  .tbi{height:54px}
  .pse,.atom{grid-template-columns:minmax(0,1fr)}
  .cmp{font-size:15px}.cmp td:first-child{width:28%}
@@ -161,7 +162,7 @@ footer{max-width:1200px;margin:0 auto;padding:32px max(5vw,16px) 56px;color:var(
 <section class="story" id="modell" aria-label="Das Orbitalmodell Schritt für Schritt">
  <div class="stage" id="stage">
   <canvas id="cv" tabindex="0" aria-label="3D-Modell des Atoms. Ziehen oder Pfeiltasten zum Drehen."></canvas>
-  <div class="olab" id="olab"></div>
+  <div class="olab" id="olab"></div><div class="ocnt" id="ocnt"></div>
   <div class="ohint">Ziehen zum Drehen</div>
   <div class="oleg" id="oleg"></div>
   <div class="scale" id="scale"></div>
@@ -169,8 +170,8 @@ footer{max-width:1200px;margin:0 auto;padding:32px max(5vw,16px) 56px;color:var(
  <div class="steps">
   <div class="step"><div class="card"><span class="sn">1 / 12</span><h3>Das Bohr-Modell</h3><p>Bohr ließ Elektronen auf festen Bahnen um den Kern kreisen – wie Planeten um die Sonne.</p><p class="m">Anschaulich, aber nicht richtig.</p></div></div>
   <div class="step"><div class="card"><span class="sn">2 / 12</span><h3>Es gibt keine Bahn</h3><p>Für eine Bahn müsste man zu jedem Zeitpunkt wissen, <b>wo</b> das Elektron ist und <b>wohin</b> es sich bewegt.</p><p>Das geht aber nicht. Um ein Elektron zu „sehen“, muss man es mit Licht treffen – und dieser Stoß verändert seine Bewegung. Je genauer man den Ort misst, desto ungenauer kennt man die Geschwindigkeit. Diese Grenze heißt <b>Heisenbergsche Unschärferelation</b>.</p><span class="f">Δx · Δp ≥ h / 4π</span><p class="m">Δx: Unsicherheit beim Ort, Δp: Unsicherheit beim Impuls (Masse mal Geschwindigkeit). Beide zusammen können nie beliebig klein werden. Deshalb kann man nur angeben, wo das Elektron wahrscheinlich ist – statt einer Bahn entsteht eine Wolke.</p></div></div>
-  <div class="step"><div class="card"><span class="sn">3 / 12</span><h3>Eine Wolke aus Möglichkeiten</h3><p>Jeder Punkt ist ein möglicher Ort, an dem man das Elektron messen könnte. Wo die Wolke dicht ist, ist es oft anzutreffen.</p><span class="f">Dichte der Wolke = |ψ|²</span></div></div>
-  <div class="step"><div class="card"><span class="sn">4 / 12</span><h3>Das Orbital</h3><p>Ein Orbital ist der Raum, in dem das Elektron mit <b>90 %</b> Wahrscheinlichkeit zu finden ist. Beim 1s-Orbital ist das eine Kugel.</p></div></div>
+  <div class="step"><div class="card"><span class="sn">3 / 12</span><h3>Eine Wolke aus Möglichkeiten</h3><p>Statt einer Bahn beschreibt eine <b>Wellenfunktion ψ</b> (Psi) das Elektron. Sie sagt nicht, wo es ist, sondern wie wahrscheinlich man es an einer Stelle findet.</p><p>Stell dir viele gleiche Wasserstoffatome vor und miss in jedem einmal, wo das Elektron gerade ist. Jede Messung liefert einen Punkt – nach und nach entsteht die Wolke rechts.</p><span class="f">Dichte der Punkte = |ψ|² = Aufenthaltswahrscheinlichkeit</span><p class="m">Am dichtesten ist die Wolke direkt am Kern. Der wahrscheinlichste Abstand ist trotzdem 53 pm – genau Bohrs Bahnradius –, weil eine Kugelschale weiter außen mehr Platz bietet.</p></div></div>
+  <div class="step"><div class="card"><span class="sn">4 / 12</span><h3>Das Orbital</h3><p>Die Wolke hat keinen scharfen Rand, sie wird nach außen nur immer dünner. Für 100 % bräuchte man unendlich viel Raum.</p><p>Deshalb zieht man eine Grenze: Ein <b>Orbital</b> ist der Raum, in dem das Elektron mit <b>90 %</b> Wahrscheinlichkeit zu finden ist. Diese 90-%-Grenzfläche ist eine Vereinbarung – so werden Orbitale üblicherweise in Schul- und Lehrbüchern gezeichnet (manchmal auch mit 95 %).</p><p class="m">Beim 1s-Orbital ist die Grenzfläche eine Kugel mit etwa 140 pm Radius.</p></div></div>
   <div class="step"><div class="card"><span class="sn">5 / 12</span><h3>Das Elektron ist eine Welle</h3><p>Wie eine gezupfte Saite bildet das Elektron eine stehende Welle. Nur Wellen, die genau passen, sind erlaubt – deshalb hat das Atom feste Energiestufen.</p><svg id="wmini" viewBox="0 0 320 96" role="img" aria-label="Schwingende Saite mit zwei Knoten"></svg><p class="m">Die orangen Punkte bewegen sich nie: Das sind Knoten.</p></div></div>
   <div class="step"><div class="card"><span class="sn">6 / 12</span><h3>Knoten</h3><p>An einem Knoten ist ψ = 0 – dort ist das Elektron nie. Im Raum werden aus Knotenpunkten Knotenflächen. Das 2s-Orbital hat eine Knotenkugel.</p></div></div>
   <div class="step"><div class="card"><span class="sn">7 / 12</span><h3>Mehr Knoten, mehr Energie</h3><p>Mehr Knoten bedeuten eine kürzere Welle und damit mehr Energie. Das 3s-Orbital hat schon zwei Knotenkugeln.</p><span class="f">Knotenflächen = n − 1</span></div></div>
@@ -358,9 +359,9 @@ let phase=true;
 function paint(L){if(!L||!L.pts)return;const c=L.pts.geometry.attributes.color,a=c.array,sg=L.pts.userData.sg;
  for(let j=0;j<sg.length;j++){const k=phase?(sg[j]>0?COL.pos:COL.neg):COL.mono;a[j*3]=k[0];a[j*3+1]=k[1];a[j*3+2]=k[2]}c.needsUpdate=true;
  for(const m of L.srf.children){const k=phase?(m.userData.sg>0?COL.pos:COL.neg):COL.mono;m.material.color.setRGB(k[0],k[1],k[2])}}
-let cur=null,want=null,pend=false,CE=2.3,CEt=2.3,W=0,H=0,yaw=.5,pitch=.42,drag=false,lx=0,ly=0;
+let bld={on:false,c:0},cur=null,want=null,pend=false,CE=2.3,CEt=2.3,W=0,H=0,yaw=.5,pitch=.42,drag=false,lx=0,ly=0;
 const O={pts:0,srf:0,nd:0,bohr:0},TG={pts:0,srf:0,nd:0,bohr:0};
-function setState(st){want=st;TG.bohr=st.bohr||0;if(st.phase!==undefined&&st.phase!==phase){phase=st.phase;if(cur)paint(cur)}
+function setState(st){want=st;TG.bohr=st.bohr||0;bld.on=!!st.build&&!RM;bld.c=0;if(!bld.on){$('ocnt').textContent='';if(cur)cur.pts.geometry.setDrawRange(0,Infinity)}if(st.phase!==undefined&&st.phase!==phase){phase=st.phase;if(cur)paint(cur)}
  const L=layer(st.o,st.i);CEt=st.zoom||L.b/.92;
  if(!cur||cur.key!==L.key){pend=true;TG.pts=TG.srf=TG.nd=0}else{TG.pts=st.pts||0;TG.srf=st.srf||0;TG.nd=st.nd||0}
  const a=ANG[st.o[1]][st.i];$('olab').innerHTML=(st.bohr||0)>=.9&&!st.pts?'Bohr-Bahn':nameOf(st.o,a)+'-Orbital';
@@ -382,6 +383,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const k=RM?1
  if(pend&&O.pts<.02&&O.srf<.02&&O.nd<.02&&R){if(cur){grp.remove(cur.pts,cur.srf);if(cur.nd)grp.remove(cur.nd)}cur=layer(want.o,want.i);grp.add(cur.pts,cur.srf);if(cur.nd)grp.add(cur.nd);paint(cur);pend=false;TG.pts=want.pts||0;TG.srf=want.srf||0;TG.nd=want.nd||0}
  if(Math.abs(CEt-CE)>1e-4){CE+=(CEt-CE)*(RM?1:1-Math.exp(-dt*3));camFit()}
  if(R&&stVis()){
+  if(cur&&bld.on&&!pend){const n=cur.pts.userData.sg.length;bld.c=Math.min(n,bld.c+dt*(40+bld.c*1.1));cur.pts.geometry.setDrawRange(0,Math.floor(bld.c));$('ocnt').textContent=`${nf(Math.floor(bld.c),0)} Messungen`}
   if(cur){cur.pts.material.opacity=.9*O.pts;cur.pts.visible=O.pts>.01;const sf=1-.35*Math.min(1,O.pts);for(const m of cur.srf.children){m.material.opacity=(m.userData.front?.72:.42)*O.srf*sf;m.visible=O.srf>.01}if(cur.nd){cur.nd.material.opacity=.55*O.nd;cur.nd.visible=O.nd>.01}}
   ring.material.opacity=.75*O.bohr;eSph.material.opacity=O.bohr;bohr.visible=O.bohr>.01;
   eAng+=dt*(RM?0:1.5);eSph.position.set(Math.cos(eAng),0,Math.sin(eAng));
@@ -393,7 +395,7 @@ requestAnimationFrame(frame);
 const STEPS=[
  {o:'1s',i:0,bohr:1,zoom:2.2},
  {o:'1s',i:0,bohr:.7,pts:1},
- {o:'1s',i:0,pts:1},
+ {o:'1s',i:0,pts:1,build:true},
  {o:'1s',i:0,pts:.35,srf:1},
  {o:'1s',i:0,pts:1},
  {o:'2s',i:0,pts:1,nd:1},
