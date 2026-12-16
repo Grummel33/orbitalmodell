@@ -73,6 +73,8 @@ button{font:inherit;color:inherit}
 .qz{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
 .qz li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:8px;align-items:baseline}
 .qz b{color:var(--acc);font-size:19px}
+.card .qz+p,.card .qz+.chips{margin-top:12px}
+.axl{position:absolute;left:0;top:0;font-weight:600;font-size:14px;color:var(--mute);pointer-events:none;will-change:transform}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
 .chips button{min-height:40px;min-width:44px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:500;font-size:15px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -168,18 +170,19 @@ footer{max-width:1200px;margin:0 auto;padding:32px max(5vw,16px) 56px;color:var(
   <div class="scale" id="scale"></div>
  </div>
  <div class="steps">
-  <div class="step"><div class="card"><span class="sn">1 / 12</span><h3>Das Bohr-Modell</h3><p>Bohr ließ Elektronen auf festen Bahnen um den Kern kreisen – wie Planeten um die Sonne.</p><p class="m">Anschaulich, aber nicht richtig.</p></div></div>
-  <div class="step"><div class="card"><span class="sn">2 / 12</span><h3>Es gibt keine Bahn</h3><p>Für eine Bahn müsste man zu jedem Zeitpunkt wissen, <b>wo</b> das Elektron ist und <b>wohin</b> es sich bewegt.</p><p>Das geht aber nicht. Um ein Elektron zu „sehen“, muss man es mit Licht treffen – und dieser Stoß verändert seine Bewegung. Je genauer man den Ort misst, desto ungenauer kennt man die Geschwindigkeit. Diese Grenze heißt <b>Heisenbergsche Unschärferelation</b>.</p><span class="f">Δx · Δp ≥ h / 4π</span><p class="m">Δx: Unsicherheit beim Ort, Δp: Unsicherheit beim Impuls (Masse mal Geschwindigkeit). Beide zusammen können nie beliebig klein werden. Deshalb kann man nur angeben, wo das Elektron wahrscheinlich ist – statt einer Bahn entsteht eine Wolke.</p></div></div>
-  <div class="step"><div class="card"><span class="sn">3 / 12</span><h3>Eine Wolke aus Möglichkeiten</h3><p>Statt einer Bahn beschreibt eine <b>Wellenfunktion ψ</b> (Psi) das Elektron. Sie sagt nicht, wo es ist, sondern wie wahrscheinlich man es an einer Stelle findet.</p><p>Stell dir viele gleiche Wasserstoffatome vor und miss in jedem einmal, wo das Elektron gerade ist. Jede Messung liefert einen Punkt – nach und nach entsteht die Wolke rechts.</p><span class="f">Dichte der Punkte = |ψ|² = Aufenthaltswahrscheinlichkeit</span><p class="m">Am dichtesten ist die Wolke direkt am Kern. Der wahrscheinlichste Abstand ist trotzdem 53 pm – genau Bohrs Bahnradius –, weil eine Kugelschale weiter außen mehr Platz bietet.</p></div></div>
-  <div class="step"><div class="card"><span class="sn">4 / 12</span><h3>Das Orbital</h3><p>Die Wolke hat keinen scharfen Rand, sie wird nach außen nur immer dünner. Für 100 % bräuchte man unendlich viel Raum.</p><p>Deshalb zieht man eine Grenze: Ein <b>Orbital</b> ist der Raum, in dem das Elektron mit <b>90 %</b> Wahrscheinlichkeit zu finden ist. Diese 90-%-Grenzfläche ist eine Vereinbarung – so werden Orbitale üblicherweise in Schul- und Lehrbüchern gezeichnet (manchmal auch mit 95 %).</p><p class="m">Beim 1s-Orbital ist die Grenzfläche eine Kugel mit etwa 140 pm Radius.</p></div></div>
-  <div class="step"><div class="card"><span class="sn">5 / 12</span><h3>Das Elektron ist eine Welle</h3><p>Wie eine gezupfte Saite bildet das Elektron eine stehende Welle. Nur Wellen, die genau passen, sind erlaubt – deshalb hat das Atom feste Energiestufen.</p><svg id="wmini" viewBox="0 0 320 96" role="img" aria-label="Schwingende Saite mit zwei Knoten"></svg><p class="m">Die orangen Punkte bewegen sich nie: Das sind Knoten.</p></div></div>
-  <div class="step"><div class="card"><span class="sn">6 / 12</span><h3>Knoten</h3><p>An einem Knoten ist ψ = 0 – dort ist das Elektron nie. Im Raum werden aus Knotenpunkten Knotenflächen. Das 2s-Orbital hat eine Knotenkugel.</p></div></div>
-  <div class="step"><div class="card"><span class="sn">7 / 12</span><h3>Mehr Knoten, mehr Energie</h3><p>Mehr Knoten bedeuten eine kürzere Welle und damit mehr Energie. Das 3s-Orbital hat schon zwei Knotenkugeln.</p><span class="f">Knotenflächen = n − 1</span></div></div>
-  <div class="step"><div class="card"><span class="sn">8 / 12</span><h3>Die Farben</h3><p>Die Saite schwingt mal nach oben, mal nach unten. Genauso hat ψ ein Vorzeichen: <span style="color:var(--pos);font-weight:600">plus</span> oder <span style="color:var(--neg);font-weight:600">minus</span>. Dazwischen liegt immer ein Knoten – hier eine Ebene durch den Kern.</p></div></div>
-  <div class="step"><div class="card"><span class="sn">9 / 12</span><h3>Die Formen</h3><p>Die Form hängt von der Nebenquantenzahl l ab.</p><div class="chips" id="cy0"></div></div></div>
-  <div class="step"><div class="card"><span class="sn">10 / 12</span><h3>Vier Quantenzahlen</h3><ul class="qz"><li><b>n</b><span>Schale: Größe und Energie</span></li><li><b>l</b><span>Form: s, p, d …</span></li><li><b>m</b><span>Ausrichtung im Raum</span></li><li><b>s</b><span>Spin: ↑ oder ↓</span></li></ul><div class="chips" id="cy1"></div></div></div>
-  <div class="step"><div class="card"><span class="sn">11 / 12</span><h3>Das Pauli-Prinzip</h3><p>Keine zwei Elektronen stimmen in allen vier Quantenzahlen überein. In jedes Orbital passen deshalb höchstens zwei – mit entgegengesetztem Spin: ↑↓.</p><p class="m">So entstehen Schalen – und das Periodensystem.</p><a class="go" href="#pse">Zum Periodensystem ↓</a></div></div>
-  <div class="step" id="frei"><div class="card"><span class="sn">12 / 12</span><h3>Jetzt du</h3><p class="m">Wähle ein Orbital und dreh es mit der Maus oder dem Finger.</p><div class="chips" id="fsub"></div><div class="chips" id="fvar"></div>
+  <div class="step"><div class="card"><span class="sn">1 / 13</span><h3>Das Bohr-Modell</h3><p>Bohr ließ Elektronen auf festen Bahnen um den Kern kreisen – wie Planeten um die Sonne.</p><p class="m">Anschaulich, aber nicht richtig.</p></div></div>
+  <div class="step"><div class="card"><span class="sn">2 / 13</span><h3>Es gibt keine Bahn</h3><p>Für eine Bahn müsste man zu jedem Zeitpunkt wissen, <b>wo</b> das Elektron ist und <b>wohin</b> es sich bewegt.</p><p>Das geht aber nicht. Um ein Elektron zu „sehen“, muss man es mit Licht treffen – und dieser Stoß verändert seine Bewegung. Je genauer man den Ort misst, desto ungenauer kennt man die Geschwindigkeit. Diese Grenze heißt <b>Heisenbergsche Unschärferelation</b>.</p><span class="f">Δx · Δp ≥ h / 4π</span><p class="m">Δx: Unsicherheit beim Ort, Δp: Unsicherheit beim Impuls (Masse mal Geschwindigkeit). Beide zusammen können nie beliebig klein werden. Deshalb kann man nur angeben, wo das Elektron wahrscheinlich ist – statt einer Bahn entsteht eine Wolke.</p></div></div>
+  <div class="step"><div class="card"><span class="sn">3 / 13</span><h3>Eine Wolke aus Möglichkeiten</h3><p>Statt einer Bahn beschreibt eine <b>Wellenfunktion ψ</b> (Psi) das Elektron. Sie sagt nicht, wo es ist, sondern wie wahrscheinlich man es an einer Stelle findet.</p><p>Stell dir viele gleiche Wasserstoffatome vor und miss in jedem einmal, wo das Elektron gerade ist. Jede Messung liefert einen Punkt – nach und nach entsteht die Wolke rechts.</p><span class="f">Dichte der Punkte = |ψ|² = Aufenthaltswahrscheinlichkeit</span><p class="m">Am dichtesten ist die Wolke direkt am Kern. Der wahrscheinlichste Abstand ist trotzdem 53 pm – genau Bohrs Bahnradius –, weil eine Kugelschale weiter außen mehr Platz bietet.</p></div></div>
+  <div class="step"><div class="card"><span class="sn">4 / 13</span><h3>Das Orbital</h3><p>Die Wolke hat keinen scharfen Rand, sie wird nach außen nur immer dünner. Für 100 % bräuchte man unendlich viel Raum.</p><p>Deshalb zieht man eine Grenze: Ein <b>Orbital</b> ist der Raum, in dem das Elektron mit <b>90 %</b> Wahrscheinlichkeit zu finden ist. Diese 90-%-Grenzfläche ist eine Vereinbarung – so werden Orbitale üblicherweise in Schul- und Lehrbüchern gezeichnet (manchmal auch mit 95 %).</p><p class="m">Beim 1s-Orbital ist die Grenzfläche eine Kugel mit etwa 140 pm Radius.</p></div></div>
+  <div class="step"><div class="card"><span class="sn">5 / 13</span><h3>Das Elektron ist eine Welle</h3><p>1924 erkannte Louis de Broglie: Auch Teilchen wie Elektronen haben Welleneigenschaften. Ihre Wellenlänge hängt vom Impuls p ab.</p><span class="f">λ = h / p</span><p>Der Beweis: Schießt man Elektronen durch eine dünne Graphitschicht, entstehen auf dem Schirm Beugungsringe – wie bei Licht. Das können nur Wellen.</p><p>Im Atom ist das Elektron eingesperrt. Es bildet eine <b>stehende Welle</b> – wie eine Saite, die an beiden Enden festgehalten wird. Dort passen nur Wellen hinein, die genau aufgehen.</p><svg id="wmini" viewBox="0 0 320 96" role="img" aria-label="Schwingende Saite mit Knoten"></svg><div class="chips" id="wch"></div><p class="m">Die orangen Punkte bewegen sich nie: Das sind Knoten. Weil nur bestimmte Wellen passen, sind auch nur bestimmte Energien erlaubt – das Atom hat feste Energiestufen.</p></div></div>
+  <div class="step"><div class="card"><span class="sn">6 / 13</span><h3>Knoten</h3><p>An einem Knoten ist ψ = 0 – dort ist das Elektron nie. Im Raum werden aus Knotenpunkten Knotenflächen. Das 2s-Orbital hat eine Knotenkugel.</p></div></div>
+  <div class="step"><div class="card"><span class="sn">7 / 13</span><h3>Mehr Knoten, mehr Energie</h3><p>Mehr Knoten bedeuten eine kürzere Welle und damit mehr Energie. Das 3s-Orbital hat schon zwei Knotenkugeln.</p><span class="f">1s: 0 · 2s: 1 · 3s: 2 Knotenkugeln</span></div></div>
+  <div class="step"><div class="card"><span class="sn">8 / 13</span><h3>Vier Quantenzahlen</h3><p>Jedes Orbital lässt sich mit Zahlen beschreiben, den Quantenzahlen.</p><ul class="qz"><li><b>n</b><span>Schale: Größe und Energie</span></li><li><b>l</b><span>Form: s, p, d …</span></li><li><b>m</b><span>Ausrichtung im Raum</span></li><li><b>s</b><span>Spin des Elektrons: ↑ oder ↓</span></li></ul><p class="m">Hier wächst n: Jede höhere Schale ist größer. Ein Orbital hat n − 1 Knotenflächen.</p><div class="chips" id="cyN"></div></div></div>
+  <div class="step"><div class="card"><span class="sn">9 / 13</span><h3>Die Form: l</h3><p>Die Nebenquantenzahl l (von 0 bis n − 1) bestimmt die Form. l ist zugleich die Zahl der Knotenflächen durch den Kern.</p><div class="chips" id="cy0"></div></div></div>
+  <div class="step"><div class="card"><span class="sn">10 / 13</span><h3>Die Ausrichtung: m</h3><p>Die Magnetquantenzahl m (von −l bis +l) legt fest, wie das Orbital im Raum liegt. Bei p (l = 1) gibt es drei Möglichkeiten – entlang der x-, y- und z-Achse.</p><div class="chips" id="cy1"></div></div></div>
+  <div class="step"><div class="card"><span class="sn">11 / 13</span><h3>Die Farben</h3><p>Die Saite schwingt mal nach oben, mal nach unten. Genauso hat ψ ein Vorzeichen: <span style="color:var(--pos);font-weight:600">plus</span> oder <span style="color:var(--neg);font-weight:600">minus</span>. Dazwischen liegt immer ein Knoten – beim p-Orbital eine Ebene durch den Kern.</p></div></div>
+  <div class="step"><div class="card"><span class="sn">12 / 13</span><h3>Spin und Pauli-Prinzip</h3><p>Die vierte Quantenzahl ist der Spin s: ↑ oder ↓.</p><p>Pauli-Prinzip: Keine zwei Elektronen stimmen in allen vier Quantenzahlen überein. In jedes Orbital passen deshalb höchstens zwei Elektronen – mit entgegengesetztem Spin: ↑↓.</p><p class="m">So entstehen Schalen – und das Periodensystem.</p><a class="go" href="#pse">Zum Periodensystem ↓</a></div></div>
+  <div class="step" id="frei"><div class="card"><span class="sn">12 / 13</span><h3>Jetzt du</h3><p class="m">Wähle ein Orbital und dreh es mit der Maus oder dem Finger.</p><div class="chips" id="fsub"></div><div class="chips" id="fvar"></div>
    <div class="tg"><label><input type="checkbox" id="fpt" checked>Punkte</label><label><input type="checkbox" id="fsf">Oberfläche</label><label><input type="checkbox" id="fnd">Knoten</label><label><input type="checkbox" id="fph" checked>Farben</label></div></div></div>
  </div>
 </section>
@@ -333,7 +336,7 @@ function vis(el,cb){let v=false;new IntersectionObserver(es=>{v=es[0].isIntersec
 const cv=$('cv'),stg=$('stage');let R=null;
 try{if(window.THREE)R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){R=null}
 if(!R)stg.insertAdjacentHTML('beforeend','<p class="ohint" style="top:45%;left:0;right:0;text-align:center">Die 3D-Ansicht braucht WebGL.</p>');
-const T=window.THREE;let scene,cam,grp,nuc,bohr,ring,eSph;
+const T=window.THREE;let scene,cam,grp,nuc,bohr,ring,eSph,axL;
 const COL={pos:[.94,.48,.27],neg:[.24,.56,.75],mono:[.45,.5,.54]};
 if(R){scene=new T.Scene();cam=new T.OrthographicCamera(-1,1,1,-1,.01,100);scene.add(cam);
  const dl=new T.DirectionalLight(0xffffff,.8);dl.position.set(-1,1.3,1.2);cam.add(dl);scene.add(new T.AmbientLight(0xffffff,.55));
@@ -342,7 +345,9 @@ if(R){scene=new T.Scene();cam=new T.OrthographicCamera(-1,1,1,-1,.01,100);scene.
  bohr=new T.Group();const pts=[];for(let k=0;k<=128;k++){const a=k/128*2*Math.PI;pts.push(new T.Vector3(Math.cos(a),0,Math.sin(a)))}
  ring=new T.LineLoop(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:0x333333,transparent:true,opacity:0}));
  eSph=new T.Mesh(new T.SphereGeometry(1,16,12),new T.MeshBasicMaterial({color:0xf07a45,transparent:true,opacity:0}));
- bohr.add(ring,eSph);grp.add(bohr)}
+ bohr.add(ring,eSph);grp.add(bohr);
+ axL=new T.LineSegments(new T.BufferGeometry().setFromPoints([[1,0,0],[-1,0,0],[0,0,-1],[0,0,1],[0,1,0],[0,-1,0]].map(v=>new T.Vector3(...v))),new T.LineBasicMaterial({color:0x9aa0a4,transparent:true,opacity:.8}));axL.visible=false;grp.add(axL)}
+const AXL=['x','y','z'].map(t=>{const d=document.createElement('span');d.className='axl';d.textContent=t;d.style.display='none';stg.appendChild(d);return d}),AXV=[[1,0,0],[0,0,-1],[0,1,0]],tv=R?new T.Vector3():null;
 const LC={};
 function layer(s,i){const key=s+i;if(LC[key])return LC[key];const F=field(s,i),L={key,s,i,F,b:F.b};
  if(R){const {P,n}=sample(F,s),pos=new Float32Array(n*3),sg=new Int8Array(n);
@@ -387,7 +392,8 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const k=RM?1
   if(cur){cur.pts.material.opacity=.9*O.pts;cur.pts.visible=O.pts>.01;const sf=1-.35*Math.min(1,O.pts);for(const m of cur.srf.children){m.material.opacity=(m.userData.front?.72:.42)*O.srf*sf;m.visible=O.srf>.01}if(cur.nd){cur.nd.material.opacity=.55*O.nd;cur.nd.visible=O.nd>.01}}
   ring.material.opacity=.75*O.bohr;eSph.material.opacity=O.bohr;bohr.visible=O.bohr>.01;
   eAng+=dt*(RM?0:1.5);eSph.position.set(Math.cos(eAng),0,Math.sin(eAng));
-  if(!drag&&!RM)yaw+=dt*.2;grp.rotation.set(pitch,yaw,0);R.render(scene,cam)}
+  if(!drag&&!RM)yaw+=dt*.2;grp.rotation.set(pitch,yaw,0);const sa=!!(want&&want.ax&&cur);axL.visible=sa;if(sa)axL.scale.setScalar(cur.b*.8);R.render(scene,cam);
+  AXL.forEach((d,q)=>{d.style.display=sa?'':'none';if(!sa)return;const a=AXV[q],L=cur.b*.88;tv.set(a[0]*L,a[1]*L,a[2]*L).applyMatrix4(grp.matrixWorld).project(cam);d.style.transform=`translate(${((tv.x+1)/2*W-5).toFixed(0)}px,${((1-tv.y)/2*H-10).toFixed(0)}px)`})}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 
@@ -400,13 +406,14 @@ const STEPS=[
  {o:'1s',i:0,pts:1},
  {o:'2s',i:0,pts:1,nd:1},
  {o:'3s',i:0,pts:1,nd:1},
+ {cyc:'cyN',list:[['1s',0,'n = 1'],['2s',0,'n = 2'],['3s',0,'n = 3']],pts:1,zoom:19},
+ {cyc:'cy0',list:[['1s',0,'l = 0: s, Kugel'],['2p',2,'l = 1: p, Hantel'],['3d',0,'l = 2: d, Rosette']],pts:.25,srf:1},
+ {cyc:'cy1',list:[['2p',0,'p<sub>x</sub>'],['2p',1,'p<sub>y</sub>'],['2p',2,'p<sub>z</sub>']],pts:.25,srf:1,ax:true},
  {o:'2p',i:2,pts:1,nd:1},
- {cyc:'cy0',list:[['1s',0,'s: Kugel'],['2p',2,'p: Hantel'],['3d',0,'d: Rosette']],pts:.25,srf:1},
- {cyc:'cy1',list:[['2p',0,'m: x'],['2p',1,'m: y'],['2p',2,'m: z']],pts:.25,srf:1},
  {o:'2p',i:2,pts:.25,srf:1},
  {free:true}];
 const stepEls=[...document.querySelectorAll('.step')];let act=-1,cyT=0,cyI=0;
-function cyShow(st){const [o,i]=st.list[cyI];setState({o,i,pts:st.pts,srf:st.srf,phase:true});$(st.cyc).querySelectorAll('button').forEach((b,q)=>b.setAttribute('aria-pressed',q===cyI))}
+function cyShow(st){const [o,i]=st.list[cyI];setState({o,i,pts:st.pts,srf:st.srf,zoom:st.zoom,ax:st.ax,phase:true});$(st.cyc).querySelectorAll('button').forEach((b,q)=>b.setAttribute('aria-pressed',q===cyI))}
 for(const st of STEPS)if(st.cyc){$(st.cyc).innerHTML=st.list.map((x,q)=>`<button data-q="${q}" aria-pressed="false">${x[2]}</button>`).join('');
  $(st.cyc).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cyI=+b.dataset.q;clearInterval(cyT);cyShow(st);if(!RM)cyT=setInterval(()=>{cyI=(cyI+1)%st.list.length;cyShow(st)},3200)})}
 function activate(k){if(k===act)return;act=k;stepEls.forEach((el,q)=>el.classList.toggle('on',q===k));clearInterval(cyT);const st=STEPS[k];
@@ -418,15 +425,17 @@ const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.
 document.querySelectorAll('.card,.rv').forEach(el=>RM?el.classList.add('in'):io.observe(el));
 // Saite in Karte 5
 const WM=$('wmini');
-function drawMini(t){const n=3,amp=RM?1:Math.cos(t*2.6),x=u=>16+288*u;let ln='',fp='',fn='';
+let WN=3;function drawMini(t){const n=WN,amp=RM?1:Math.cos(t*2.6),x=u=>16+288*u;let ln='',fp='',fn='';
  for(let q=0;q<=180;q++){const u=q/180,v=Math.sin(n*Math.PI*u)*amp,y=48-30*v;ln+=`${q?'L':'M'}${x(u).toFixed(1)},${y.toFixed(1)}`;fp+=`${q?'L':'M'}${x(u).toFixed(1)},${(v>0?y:48).toFixed(1)}`;fn+=`${q?'L':'M'}${x(u).toFixed(1)},${(v<0?y:48).toFixed(1)}`}
  let s=`<line x1="16" x2="304" y1="48" y2="48" style="stroke:var(--line);stroke-width:2"/><path d="${fp}Z" style="fill:var(--pos);opacity:.3"/><path d="${fn}Z" style="fill:var(--neg);opacity:.3"/><path d="${ln}" style="fill:none;stroke:var(--ink);stroke-width:3"/>`;
  for(const xx of [16,304])s+=`<rect x="${xx-4}" y="26" width="8" height="44" rx="2" style="fill:var(--mute)"/>`;
  for(let j=1;j<n;j++)s+=`<circle cx="${x(j/n)}" cy="48" r="6.5" style="fill:var(--bg);stroke:var(--acc);stroke-width:3"/>`;WM.innerHTML=s}
-const wmVis=vis(WM);drawMini(0);const t0=performance.now();(function wl(){if(wmVis()&&!RM)drawMini((performance.now()-t0)/1000);requestAnimationFrame(wl)})();
+function setWN(n){WN=n;$('wch').innerHTML=[1,2,3,4].map(k=>`<button data-n="${k}" aria-pressed="${k===WN}">${k-1} Knoten</button>`).join('');drawMini(0)}
+$('wch').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setWN(+b.dataset.n)});setWN(3);
+const wmVis=vis(WM);const t0=performance.now();(function wl(){if(wmVis()&&!RM)drawMini((performance.now()-t0)/1000);requestAnimationFrame(wl)})();
 
 // ================= Freies Ausprobieren =================
-const FS={o:'2p',i:2,pts:1,srf:0,nd:0,phase:true};
+const FS={o:'2p',i:2,pts:1,srf:0,nd:0,phase:true,ax:true};
 function upFree(){$('fsub').innerHTML=SUBS.map(x=>`<button data-s="${x}" aria-pressed="${x===FS.o}">${x}</button>`).join('');
  $('fvar').innerHTML=ANG[FS.o[1]].length>1?ANG[FS.o[1]].map((a,q)=>`<button data-i="${q}" aria-pressed="${q===FS.i}">${nameOf(FS.o,a)}</button>`).join(''):'';
  FS.pts=$('fpt').checked?1:0;FS.srf=$('fsf').checked?1:0;FS.nd=$('fnd').checked?1:0;FS.phase=$('fph').checked;
