@@ -6,661 +6,238 @@
 <title>Das Orbitalmodell</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: klar, naturwissenschaftlich, wie ein gutes Chemiebuch für die Oberstufe
-   IDEA: ein Labormonitor, der die Elektronenwolke live zeigt, darunter das Kästchenschema aus dem Heft
-   PICTURE: große drehbare Punktwolke |ψ|², Phasen in Orange/Blau
-   COLOUR and TYPE: tiefes Labor-Schwarzgrün oben, weiße Seite darunter; IBM Plex Sans
-   LAYOUT: Monitor-Band mit Steuerpanel, dann Elektronen einfüllen, dann Grundlagen in drei Spalten */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1315);--ink:light-dark(#14191c,#e6ebed);--mute:light-dark(#56636a,#9aa7ad);--line:light-dark(#d9e0e3,#263237);--alt:light-dark(#f1f4f5,#121a1d);--acc:light-dark(#c9531f,#f28a5a);--lab:#0d1517;--labink:#e6ecee;--labmute:#93a6ad;--pos:#f07a45;--neg:#47a6d1;--kin:light-dark(#d35a22,#f28a5a);--pot:light-dark(#2a74a6,#62b3de)}
+/* VOICE: ruhig, präzise, wenig Text – ein Vortrag zum Orbitalmodell
+   IDEA: eine Bühne mit dem Atom, auf der beim Scrollen Karte für Karte erklärt wird
+   PICTURE: das 3D-Orbital bleibt stehen und verwandelt sich mit jeder Karte
+   COLOUR and TYPE: Weiß, Schwarz, ein Orange als Akzent; Blau nur für ψ < 0; IBM Plex Sans
+   LAYOUT: Titel, dann Bühne mit Karten (Desktop nebeneinander, Handy übereinander), dann Periodensystem und Vergleich */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101213);--ink:light-dark(#111111,#ededed);--mute:light-dark(#6b6f73,#9fa4a8);--line:light-dark(#e8e8e8,#26292b);--soft:light-dark(#f5f5f4,#191b1d);--acc:light-dark(#d9541e,#f2864f);--pos:#f07a45;--neg:#3d8fc0;--stage:light-dark(radial-gradient(circle at 50% 48%,#ffffff 0%,#f1f1ef 100%),radial-gradient(circle at 50% 48%,#1b1e20 0%,#101213 100%))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-h1,.h{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 12px;text-wrap:balance;font-weight:700;letter-spacing:-.01em}
-h3{font-size:22px;line-height:1.2;margin:0 0 10px}
-p{margin:0 0 12px;max-width:68ch}
-.lab{background:var(--lab);color:var(--labink)}
-.lead{color:var(--labmute);margin-bottom:22px}
-.viewer{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:stretch}
-.fig{position:relative;min-height:340px;height:clamp(360px,62vh,580px);border-radius:14px;background:radial-gradient(circle at 50% 45%,#16262b 0%,#0d1517 70%);overflow:hidden}
-.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
-.fig>canvas:active{cursor:grabbing}
-.fig>canvas:focus-visible{box-shadow:inset 0 0 0 2px var(--pos)}
-.hint,.scale{position:absolute;font-size:13px;color:var(--labmute);pointer-events:none}
-.hint{top:12px;left:14px}
-.scale{bottom:12px;left:14px;display:flex;align-items:center;gap:8px;white-space:nowrap}
-.scale i{display:block;height:2px;background:var(--labink);opacity:.7}
-.axl{position:absolute;left:0;top:0;font:600 14px "IBM Plex Sans",sans-serif;color:rgba(230,236,238,.85);pointer-events:none;will-change:transform}
-.busy{position:absolute;top:12px;right:14px;font-size:13px;color:var(--labmute)}
-.panel{background:#132024;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:6px}
-.lbl{font-size:13px;color:var(--labmute);margin-top:4px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font:600 16px "IBM Plex Sans",sans-serif;min-height:44px;min-width:48px;padding:0 12px;border-radius:10px;border:1px solid #2c3f45;background:#0d1517;color:var(--labink);cursor:pointer}
-.chip[aria-pressed=true]{background:var(--labink);color:#0d1517;border-color:var(--labink)}
-.chip:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--pos);outline-offset:2px}
-.panel h3{margin:14px 0 4px}
-.facts{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin:4px 0 8px;font-size:15px}
-.facts dt{color:var(--labmute)}.facts dd{margin:0;text-align:right;font-weight:600;white-space:nowrap}
-.desc{font-size:15px;color:#c7d3d7}
-.tg{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:auto;padding-top:8px;border-top:1px solid #24363b}
-.tg label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
-.tg input{width:20px;height:20px;accent-color:var(--pos)}
-.leg{display:flex;gap:16px;font-size:13px;color:var(--labmute);margin:0}
-.leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--c)}
-.note{font-size:13px;color:var(--labmute);margin:14px 0 0}
-.cfg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,56px);margin-top:24px;align-items:start}
-.card{border:1px solid var(--line);border-radius:14px;padding:22px}
-.el{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-.el .z{font-size:16.5px;color:var(--mute);font-weight:600}
-.el .sym{font-size:64px;line-height:1;font-weight:700}
-.el .nm{font-size:22px;font-weight:600}
-.ctrl{display:flex;align-items:center;gap:10px;margin:18px 0}
-.ctrl button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--alt);color:var(--ink);font:600 22px "IBM Plex Sans",sans-serif;cursor:pointer;flex:none}
-.ctrl input{flex:1;height:44px;accent-color:var(--acc)}
-.cd{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:8px 14px;margin:0}
-.cd dt{color:var(--mute);font-size:15px}.cd dd{margin:0;font-weight:600}
-.cd sup{font-size:.7em}
-.exc{margin:16px 0 0;padding:12px 14px;border-radius:10px;background:var(--alt);font-size:15px}
-.exc:empty{display:none}
-.diag{display:grid;grid-template-columns:30px repeat(3,max-content);grid-template-rows:repeat(8,auto);column-gap:clamp(10px,3vw,30px);row-gap:2px;align-items:center}
-.axis{align-self:stretch;position:relative;border-left:2px solid var(--mute);margin-left:8px}
-.axis::before{content:"";position:absolute;top:-2px;left:-7px;border:6px solid transparent;border-bottom:10px solid var(--mute);border-top:0}
-.axis span{position:absolute;top:50%;left:6px;transform:rotate(-90deg) translateX(50%);transform-origin:left top;font-size:13px;color:var(--mute);white-space:nowrap}
-.row{display:flex;align-items:center;gap:3px;background:none;border:0;padding:5px 6px;border-radius:8px;color:var(--ink);cursor:pointer;min-height:44px;font:inherit}
-.row:hover{background:var(--alt)}
-.row b{width:2.1em;font-size:15px;text-align:left}
-.row.empty b{color:var(--mute);font-weight:400}
-.bx{width:var(--b,32px);height:var(--b,32px);border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font:700 18px/1 "IBM Plex Sans",sans-serif;gap:1px}
-.row.empty .bx{border-color:var(--line)}
-.bx i{font-style:normal}.bx i.new{color:var(--acc)}
-.cap{font-size:13px;color:var(--mute);margin-top:10px}
-.alt{background:var(--alt)}
-.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,44px);margin-top:20px}
-.g3 p,.g3 li{font-size:16px}
-ol{padding-left:1.2em;margin:0}ol li{margin-bottom:10px}
-table{border-collapse:collapse;width:100%;font-size:15px;margin-bottom:12px}
-th,td{text-align:left;padding:8px 8px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:13px;color:var(--mute);font-weight:600}
-.nav{display:flex;gap:0 20px;margin:0 0 6px;white-space:nowrap}
-.nav a{color:var(--labmute);text-decoration:none;font-size:15px;padding:10px 0;flex:none}
-.nav a:hover,.nav a:focus-visible{color:var(--labink)}
-.en{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:20px;align-items:start}
-.fig2{position:relative;height:clamp(300px,42vh,420px)}.fig2>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.fig2 text{font:13px "IBM Plex Sans",sans-serif;fill:var(--mute)}
-.legend2{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin-bottom:8px}
-.legend2 span::before{content:"";display:inline-block;width:18px;height:3px;background:var(--c);margin-right:7px;vertical-align:middle;border-radius:2px}
-.sl{display:block;font-size:15px;margin-top:10px;color:var(--mute)}.sl b{color:var(--ink)}
-input.full{width:100%;height:44px;accent-color:var(--acc);margin:0}
-.lbl2{font-size:13px;color:var(--mute);margin-bottom:6px}
-.chips2{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
-.chips2 button{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px "IBM Plex Sans",sans-serif;cursor:pointer}
-.chips2 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.br{display:grid;grid-template-columns:7.2em minmax(0,1fr) 6.8em;align-items:center;gap:10px;margin:8px 0;font-size:15px}
-.tr{height:14px;background:var(--alt);border-radius:7px;overflow:hidden}.tr i{display:block;height:100%;border-radius:7px;background:var(--c);transition:width .15s}
-.br .v{text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
-.stat{font-size:15px;margin:12px 0 14px}
-.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,48px);margin-top:clamp(24px,4vw,44px)}
-.g2 p,.g2 li{font-size:16px}
-.small{font-size:14px;color:var(--mute)}
-td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.au{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:20px}
-.alt .card{background:var(--bg)}
-#bar{width:100%;height:auto;display:block;max-height:210px}
-.cap2{text-align:center;font-size:15px;font-weight:600;margin:6px auto 4px}
-.aul{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px;gap:8px}
-.spec{position:relative;height:26px;border-radius:6px;margin-top:16px;background:linear-gradient(90deg,#6a00c8 0%,#3a10ff 7%,#1060ff 20%,#00b8ff 28%,#00d878 38%,#9ee800 50%,#ffe800 56%,#ffae00 63%,#ff5a00 71%,#ff1a00 80%,#a00000 100%)}
-.spec .abs{position:absolute;left:0;top:0;bottom:0;background:rgba(8,8,8,.75);border-radius:6px 0 0 6px}
-.spec .edge{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--ink)}
-#lvl{width:100%;height:auto;display:block}
-#lvl .tt{font:600 16px "IBM Plex Sans",sans-serif;fill:var(--ink)}#lvl .bxs{fill:none;stroke:var(--ink);stroke-width:1.3}
-#lvl .ar{font:700 13px "IBM Plex Sans",sans-serif;fill:var(--ink)}#lvl .ol{font:600 15px "IBM Plex Sans",sans-serif;fill:var(--ink)}
-#lvl .gl{stroke:var(--acc);stroke-width:2}#lvl .gv{font:700 15px "IBM Plex Sans",sans-serif;fill:var(--acc)}#lvl .gs,#lvl .ft{font:14px "IBM Plex Sans",sans-serif;fill:var(--mute)}
-#lvl .ax{stroke:var(--mute);stroke-width:1.5}
-.vr{display:grid;grid-template-columns:3.4em minmax(0,1fr) 9em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
-.vr .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.vr.hi{font-weight:700}.vr.hi .v{color:var(--acc)}
-ul{padding-left:1.2em;margin:0}ul li{margin-bottom:10px}
-.link{background:none;border:0;padding:10px 0;min-height:44px;color:var(--acc);font:600 16px "IBM Plex Sans",sans-serif;text-decoration:underline;cursor:pointer}
-@media(max-width:900px){.en,.au,.g2{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:440px){.br{grid-template-columns:5.6em minmax(0,1fr) 6em;font-size:14px;gap:8px}.vr{grid-template-columns:2.8em minmax(0,1fr) 7.6em;font-size:13px;gap:6px}}
-.pc{max-width:560px;margin:8px 0 6px}
-.fig3{position:relative;height:250px;margin:8px 0 6px}.fig3>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.fig3 text{font:13px "IBM Plex Sans",sans-serif;fill:var(--mute)}.fig3 text.k{fill:var(--ink);font-weight:600}
-.dg h3{margin-bottom:2px}
-.dg{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(max-width:700px){.dg{grid-template-columns:minmax(0,1fr)}}
-.zl{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}.zl input{width:20px;height:20px;accent-color:var(--acc)}
-.dres{margin-top:18px;max-width:760px;grid-template-columns:minmax(0,16em) minmax(0,1fr)}
-.wv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,28px);margin-top:20px}
-.wv h3{margin-bottom:8px}
-#wstr{width:100%;height:auto;display:block;margin:6px 0 10px}
-#wdrum{display:block;width:100%;max-width:260px;aspect-ratio:1;margin:4px auto 12px}
-.wv .chips2{margin:0 0 6px}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:1px}
-.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,40px);margin-top:16px}
-.why p{font-size:16px}
-.merk{background:var(--alt);border-radius:10px;padding:12px 14px;font-size:15px;margin-bottom:6px}
-.alt .merk{background:light-dark(#f1f4f5,#121a1d)}
-details.more{margin-top:10px}details.more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--acc);list-style-position:inside}
-details.more>summary::-webkit-details-marker{color:var(--acc)}
-#eladder{width:100%;height:auto;display:block;max-width:460px}
-#eladder text{font:14px "IBM Plex Sans",sans-serif;fill:var(--ink)}#eladder .m{fill:var(--mute)}#eladder .a{fill:var(--acc);font-weight:600}
-@media(max-width:900px){.wv,.why{grid-template-columns:minmax(0,1fr)}}
-.toc{list-style:none;counter-reset:c;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 28px;margin:22px 0 0;padding:0}
-.toc li{counter-increment:c;margin:0}
-.toc a{display:flex;gap:12px;align-items:baseline;min-height:44px;padding:11px 0;color:var(--labink);text-decoration:none;border-top:1px solid #24363b;font-size:16px}
-.toc a::before{content:counter(c);color:var(--pos);font-weight:700;min-width:1.5em}
-.toc a:hover,.toc a:focus-visible{color:#fff}
-.t0{margin-top:16px}.mt{margin-top:22px}
-.formula{font:600 20px "IBM Plex Sans",sans-serif;margin:8px 0 10px}
-.calc{background:var(--alt);border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.75;margin:10px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.alt .calc{background:var(--bg)}.alt .card .calc{background:var(--alt)}
-#dbring{width:100%;max-width:280px;display:block;margin:0 auto 10px}
-.derive{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 8px}
-.derive>div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;position:relative}
-.derive b{font-size:17px}
-.derive>div+div::before{content:"→";position:absolute;left:-8px;top:50%;transform:translate(-50%,-50%);color:var(--acc);font-weight:700}
-h3.sub{margin:clamp(30px,4vw,48px) 0 6px;font-size:22px}
-.sw{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:10px;font-size:15px}
-.sw>div{display:flex;align-items:center;gap:10px}
-.swc{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);flex:none;background:#888}
-#fsvg,#sgsvg{width:100%;height:auto;display:block}
-#fsvg text,#sgsvg text,#dbring text{font:16px "IBM Plex Sans",sans-serif;fill:var(--ink)}#fsvg .m,#sgsvg .m{fill:var(--mute)}
-.eq{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:10px 16px;margin:20px 0 26px;padding:20px 14px;border-radius:14px;background:var(--bg)}
-.term{display:flex;flex-direction:column;align-items:center;gap:6px}
-.tf{font:600 clamp(19px,2.6vw,26px) "IBM Plex Sans",sans-serif;padding:4px 10px 8px;border-bottom:4px solid var(--c);display:flex;align-items:center;gap:5px;white-space:nowrap}
-.fr{display:inline-flex;flex-direction:column;align-items:center;font-size:.72em;line-height:1.15}.fr span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
-.tl{font-size:13px;color:var(--mute)}.op{font:600 26px "IBM Plex Sans",sans-serif;padding-top:6px}
-.fig4{position:relative;height:100px;margin-top:8px}.fig4>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.fig4 text{font:13px "IBM Plex Sans",sans-serif;fill:var(--mute)}
-#spsvg [data-u],#spec [data-u]{cursor:pointer}
-.qrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
-.qrow .ql{width:6.2em;font-size:14px;color:var(--mute)}
-.qm{display:inline-flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:var(--mute)}
-.qb{width:36px;height:32px;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font:700 15px "IBM Plex Sans",sans-serif;color:var(--ink)}
-.qn{font-size:14px;color:var(--mute);margin-left:4px}
-.qzp{margin-top:14px;font-size:15px}.qzp table{font-size:14px}
-.qzp .hint2{color:var(--mute);font-size:14px}
-tr.dup td{color:#c62828;font-weight:600}
-.qcap{caption-side:top;text-align:left;font-size:14px;color:var(--mute);padding:6px 0 10px;line-height:1.5}.qcap strong{color:var(--ink)}
-.diag .row{cursor:default}.diag .row:hover{background:none}
-.lb{background:none;border:0;padding:0 2px;min-height:40px;width:2.4em;text-align:left;font:600 15px "IBM Plex Sans",sans-serif;color:var(--ink);cursor:pointer;text-decoration:underline dotted 1.5px;text-underline-offset:3px}
-.row.empty .lb{color:var(--mute);font-weight:400}
-button.bx{padding:0;background:var(--bg);color:var(--ink);cursor:pointer}
-button.bx.sel{box-shadow:0 0 0 3px var(--acc)}
-.bx.wide{width:auto;min-width:var(--b,32px);padding:0 8px;font-size:15px}
-.atom{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;margin-top:14px;align-items:start}
-.afig{position:relative;height:clamp(320px,52vh,480px);border-radius:14px;background:radial-gradient(circle at 50% 45%,#16262b 0%,#0d1517 70%);overflow:hidden}
-.afig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
-.afig>canvas:focus-visible{box-shadow:inset 0 0 0 2px var(--pos)}
-#ash button::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:7px}
-#ash button[aria-pressed=false]{opacity:.5}
-#azt{font-size:14px}
-ol.rules li{margin-bottom:10px;max-width:80ch}
-@media(max-width:440px){.lb{width:1.9em;font-size:13px}.diag .row{padding:3px 1px;gap:2px}}
-.chips2 button:focus-visible,.lb:focus-visible,button.bx:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-@media(max-width:900px){.derive,.atom{grid-template-columns:minmax(0,1fr)}.derive>div+div::before{content:"↓";left:50%;top:-8px}}
-@media(max-width:900px){.viewer,.cfg{grid-template-columns:minmax(0,1fr)}.g3{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.cd{grid-template-columns:minmax(0,1fr)}.cd dd{margin-bottom:6px}}
-@media(max-width:440px){.diag{--b:24px;grid-template-columns:0 repeat(3,max-content);column-gap:4px}.axis{display:none}.row{padding:5px 2px}.row b{width:1.9em;font-size:13px}.bx{font-size:15px}.el .sym{font-size:52px}}
-
-/* ---- Schlichtes Layout: weiß, schwarz, Orange als Akzent ---- */
-:root{--bg:light-dark(#ffffff,#111416);--ink:light-dark(#111111,#ececec);--mute:light-dark(#5f6368,#a0a5a9);--line:light-dark(#e6e6e6,#2a2e31);--alt:light-dark(#f6f6f6,#1a1e20);--acc:light-dark(#d9541e,#f2864f);--lab:var(--bg);--labink:var(--ink);--labmute:var(--mute)}
-html{scroll-padding-top:57px;scroll-behavior:smooth}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{font-size:16.5px}
-.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
-.band+.band,.hd+.band{border-top:1px solid var(--line)}
-h1{font-size:clamp(34px,5vw,52px);letter-spacing:-.02em;margin-bottom:6px}
-.h{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.015em;margin-bottom:14px}
-.num{color:var(--acc);margin-right:.4em;font-variant-numeric:tabular-nums}
-h3{font-weight:600}
-.card{border:1px solid var(--line);border-radius:12px;background:var(--bg)}
-.calc,.merk,.exc{background:var(--alt)}
-.lead{color:var(--mute)}
-/* Top-Leiste */
-.topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:saturate(1.2) blur(8px);border-bottom:1px solid var(--line)}
-.tbi{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px);height:58px;display:flex;align-items:center;gap:18px}
-.brand{font-weight:700;font-size:17px;color:var(--ink);text-decoration:none;white-space:nowrap}
-.cur{flex:1;color:var(--mute);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cur .num{margin-right:.35em}
+html{scroll-padding-top:58px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:600;letter-spacing:-.02em;margin:0}
+p{margin:0}
+sub,sup{font-size:.7em}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* Kopfleiste */
+.topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.tbi{max-width:1400px;margin:0 auto;padding:0 max(4vw,16px);height:58px;display:flex;align-items:center;gap:16px}
+.brand{font-weight:600;font-size:17px;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+.brand i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:10px;vertical-align:2px;font-style:normal}
 .menu{position:relative;margin-left:auto}
-#mbtn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px "IBM Plex Sans",sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px}
+#mbtn{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:500;font-size:15px;cursor:pointer}
 #mbtn[aria-expanded=true]{border-color:var(--ink)}
-.mlist{position:absolute;right:0;top:calc(100% + 8px);width:min(380px,calc(100vw - 32px));list-style:none;margin:0;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.12);max-height:calc(100vh - 90px);overflow:auto}
+.mlist{position:absolute;right:0;top:calc(100% + 8px);width:min(300px,calc(100vw - 32px));list-style:none;margin:0;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 48px rgba(0,0,0,.12)}
 .mlist[hidden]{display:none}
-.mlist a{display:flex;align-items:baseline;gap:4px;min-height:44px;padding:11px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.35}
-.mlist a .num{min-width:1.6em}
-.mlist a:hover,.mlist a:focus-visible{background:var(--alt);outline:none}
-.mlist a.on{font-weight:600}.mlist a.on .num{color:var(--acc)}
-@media(max-width:640px){.cur{display:none}.tbi{height:54px}}
-/* Inhaltsverzeichnis oben */
-.hd .toc{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 40px;margin-top:26px}
-.toc a{color:var(--ink);border-top:1px solid var(--line)}
-.toc a::before{color:var(--acc)}
-.toc a:hover,.toc a:focus-visible{color:var(--acc)}
-/* 3D-Ansichten hell */
-.fig,.afig{background:var(--alt);border:1px solid var(--line)}
-.panel{background:var(--bg);border:1px solid var(--line);border-radius:12px}
-.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.desc{color:var(--ink)}
-.tg{border-top:1px solid var(--line)}
-.axl{color:var(--mute)}
-.hint,.scale{color:var(--mute)}.scale i{background:var(--ink);opacity:.6}
-.chips2 button{border-radius:999px}
-.chips2 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mlist a{display:block;min-height:44px;padding:11px 14px;border-radius:9px;color:var(--ink);text-decoration:none;font-size:15px}
+.mlist a:hover,.mlist a:focus-visible{background:var(--soft);outline:none}
+.prog{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--acc)}
+/* Titel */
+.hero{min-height:calc(86vh - 58px);display:grid;place-content:center;text-align:center;padding:48px 20px}
+.hero h1{font-size:clamp(46px,9vw,104px);line-height:1;letter-spacing:-.04em;animation:up .9s cubic-bezier(.2,.7,.2,1) both}
+.hero p{color:var(--mute);font-size:clamp(17px,2.1vw,22px);max-width:30ch;margin:22px auto 0;animation:up .9s .15s cubic-bezier(.2,.7,.2,1) both}
+.cue{margin-top:48px;color:var(--mute);font-size:14px;animation:up .9s .3s both}
+.cue span{display:block;width:1px;height:42px;margin:10px auto 0;background:linear-gradient(var(--acc),transparent);animation:cue 1.8s ease-in-out infinite}
+@keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+/* Bühne und Karten */
+.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);max-width:1400px;margin:0 auto;border-top:1px solid var(--line)}
+.steps{grid-column:1;grid-row:1;padding:0 clamp(16px,4vw,64px)}
+.stage{grid-column:2;grid-row:1;position:sticky;top:58px;height:calc(100vh - 58px);background:var(--stage);overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+.stage canvas:active{cursor:grabbing}
+.olab{position:absolute;top:20px;left:22px;font-weight:600;font-size:16px;transition:opacity .4s}
+.ohint{position:absolute;top:22px;right:22px;font-size:13px;color:var(--mute)}
+.oleg{position:absolute;left:22px;bottom:20px;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mute);transition:opacity .4s}
+.oleg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:-1px}
+.oleg .nd::before{border-radius:2px;height:4px;width:16px;vertical-align:3px}
+.scale{position:absolute;right:22px;bottom:20px;font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.scale i{display:block;height:2px;background:var(--ink);opacity:.5}
+.step{min-height:92vh;display:flex;align-items:center;padding:8vh 0}
+.step:first-child{min-height:70vh}.step:last-child{min-height:100vh}
+.card{width:100%;max-width:440px;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:28px 28px 26px;box-shadow:0 14px 44px rgba(0,0,0,.06);opacity:0;transform:translateY(56px) scale(.98);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.card.in{opacity:1;transform:none}
+.step:not(.on) .card.in{opacity:.32}
+.sn{display:block;font-size:13px;font-weight:600;color:var(--acc);margin-bottom:10px;font-variant-numeric:tabular-nums}
+.card h3{font-size:clamp(23px,2.4vw,28px);line-height:1.15;margin-bottom:12px}
+.card p{color:var(--ink)}
+.card p+p{margin-top:10px}
+.card .m{color:var(--mute);font-size:15px}
+.f{display:inline-block;margin-top:14px;padding:8px 14px;border-radius:10px;background:var(--soft);font-weight:600}
+#wmini{display:block;width:100%;height:auto;margin:16px 0 4px}
+.qz{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.qz li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:8px;align-items:baseline}
+.qz b{color:var(--acc);font-size:19px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chips button{min-height:40px;min-width:44px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:500;font-size:15px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tg{display:flex;flex-wrap:wrap;gap:2px 18px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.tg label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
+.tg input{width:19px;height:19px;accent-color:var(--acc)}
+.lbl{font-size:13px;color:var(--mute);margin-top:14px}
+.go{display:inline-flex;align-items:center;gap:8px;margin-top:16px;min-height:44px;color:var(--acc);font-weight:600;text-decoration:none}
+/* weitere Abschnitte */
+.sec{max-width:1200px;margin:0 auto;padding:clamp(72px,10vw,128px) max(5vw,16px);border-top:1px solid var(--line)}
+.sec h2{font-size:clamp(32px,5vw,56px);line-height:1.05;letter-spacing:-.03em}
+.sec .lead{color:var(--mute);font-size:clamp(17px,1.9vw,20px);max-width:52ch;margin-top:16px}
+.rv{opacity:0;transform:translateY(40px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.pse{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px);margin-top:44px;align-items:start}
+.el{display:flex;align-items:baseline;gap:14px}
+.el .z{color:var(--mute);font-weight:500}.el .sym{font-size:72px;line-height:1;font-weight:600;letter-spacing:-.03em}.el .nm{font-size:22px;font-weight:500}
+.ctrl{display:flex;align-items:center;gap:10px;margin:20px 0 18px}
+.ctrl button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:22px;cursor:pointer;flex:none}
+.ctrl input{flex:1;height:44px;accent-color:var(--acc)}
+.cfgl{font-size:19px;font-weight:500}.cfgl sup{font-size:.62em}
+.cfgs{color:var(--mute);margin-top:4px}
+.note{margin-top:16px;font-size:15px;color:var(--mute);min-height:1.6em}
+.qzp{margin-top:18px;font-size:15px;color:var(--mute)}
+.qzp table{border-collapse:collapse;margin-top:6px;color:var(--ink)}.qzp td,.qzp th{padding:4px 14px 4px 0;text-align:right;font-variant-numeric:tabular-nums}.qzp th{font-weight:500;color:var(--mute);font-size:13px}
+.diag{display:grid;grid-template-columns:repeat(3,max-content);grid-template-rows:repeat(8,auto);column-gap:clamp(12px,3vw,32px);row-gap:4px;align-items:center}
+.row{display:flex;align-items:center;gap:4px}
+.lb{background:none;border:0;padding:0;width:2.3em;text-align:left;font-weight:600;font-size:15px;cursor:pointer;min-height:40px;text-decoration:underline dotted 1.5px;text-underline-offset:4px}
+.row.empty .lb{color:var(--mute);font-weight:400}
+.bx{width:var(--b,34px);height:var(--b,34px);border:1.5px solid var(--ink);border-radius:6px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;cursor:pointer;padding:0;transition:box-shadow .2s}
+.row.empty .bx{border-color:var(--line)}
+.bx i{font-style:normal}.bx i.new{color:var(--acc);animation:pop .45s cubic-bezier(.2,.9,.3,1.4)}
+.bx.sel{box-shadow:0 0 0 3px var(--acc)}
+@keyframes pop{from{transform:scale(.2) translateY(-8px);opacity:0}to{transform:none;opacity:1}}
+.cap{font-size:14px;color:var(--mute);margin-top:14px}
+.atom{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;margin-top:48px;align-items:center}
+.afig{position:relative;height:clamp(340px,56vh,540px);border-radius:20px;background:var(--stage);overflow:hidden}
+.afig canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+.afig .busy{position:absolute;top:18px;right:20px;font-size:13px;color:var(--mute)}
+.legend h3{font-size:22px;margin-bottom:8px}
+.legend p{color:var(--mute);font-size:15px}
+#ash button::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:8px}
 #ash button[aria-pressed=true]{background:var(--bg);color:var(--ink);border-color:var(--ink)}
-.link{color:var(--acc)}
-details.more>summary{color:var(--acc)}
-</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+#ash button[aria-pressed=false]{opacity:.45}
+.cmp{width:100%;border-collapse:collapse;margin-top:40px;font-size:17px}
+.cmp th,.cmp td{padding:18px 16px 18px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cmp thead th{font-size:14px;color:var(--mute);font-weight:500}
+.cmp td:first-child{color:var(--mute);width:22%}
+.cmp td:last-child{font-weight:500}
+.take{margin-top:48px;font-size:clamp(22px,2.8vw,30px);line-height:1.3;letter-spacing:-.015em;max-width:30ch}
+.take b{color:var(--acc);font-weight:600}
+footer{max-width:1200px;margin:0 auto;padding:32px max(5vw,16px) 56px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:899px){
+ .story{display:block}
+ .stage{position:sticky;top:54px;height:46vh;z-index:2;border-bottom:1px solid var(--line)}
+ .steps{position:relative;z-index:1;padding:0 16px}
+ .step{min-height:78vh;padding:4vh 0;justify-content:center}
+ .step:first-child{min-height:62vh}.step:last-child{min-height:90vh}
+ .card{max-width:none;padding:22px 20px}
+ .step:not(.on) .card.in{opacity:1}
+ .ohint{display:none}.olab{top:14px;left:16px;font-size:15px}.oleg{left:16px;right:16px;bottom:12px;font-size:13px;gap:2px 14px}.stage .scale{right:16px;top:16px;bottom:auto}.afig .scale{right:16px;bottom:12px}
+ .tbi{height:54px}
+ .pse,.atom{grid-template-columns:minmax(0,1fr)}
+ .cmp{font-size:15px}.cmp td:first-child{width:28%}
+}
+.row{gap:4px}@media(max-width:440px){.diag{--b:25px;column-gap:8px}.row{gap:3px}.lb{width:1.9em;font-size:13px}.bx{font-size:14px}.el .sym{font-size:56px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.card,.rv{opacity:1;transform:none}}
+</style>
 </head>
 <body>
-<nav class="topbar" aria-label="Kapitel">
+<nav class="topbar" aria-label="Navigation">
  <div class="tbi">
-  <a class="brand" href="#top">Das Orbitalmodell</a>
-  <span class="cur" id="curch"></span>
+  <a class="brand" href="#top"><i></i>Das Orbitalmodell</a>
   <div class="menu">
-   <button id="mbtn" aria-expanded="false" aria-controls="mlist">Themen <span aria-hidden="true">▾</span></button>
-   <ol class="mlist" id="mlist" hidden><li><a href="#welle" data-c="1"><span class="num">1</span>Das Elektron ist eine Welle</a></li><li><a href="#wellen" data-c="2"><span class="num">2</span>Stehende Wellen und Knoten</a></li><li><a href="#topf" data-c="3"><span class="num">3</span>Der unendliche Potenzialtopf</a></li><li><a href="#schroedinger" data-c="4"><span class="num">4</span>Die Schrödinger-Gleichung</a></li><li><a href="#modell" data-c="5"><span class="num">5</span>Die Orbitale des Wasserstoffatoms</a></li><li><a href="#dichte" data-c="6"><span class="num">6</span>Dichte und Wahrscheinlichkeit</a></li><li><a href="#energie" data-c="7"><span class="num">7</span>Energie: Warum stürzt das Elektron nicht in den Kern?</a></li><li><a href="#quanten" data-c="8"><span class="num">8</span>Quantenzahlen, Spin und Pauli-Prinzip</a></li><li><a href="#einfuellen" data-c="9"><span class="num">9</span>Mehrere Elektronen: So entsteht das Periodensystem</a></li><li><a href="#gold" data-c="10"><span class="num">10</span>Fallbeispiel Gold</a></li></ol>
+   <button id="mbtn" aria-expanded="false" aria-controls="mlist">Themen ▾</button>
+   <ul class="mlist" id="mlist" hidden>
+    <li><a href="#modell">Das Modell, Schritt für Schritt</a></li>
+    <li><a href="#frei">Selbst ausprobieren</a></li>
+    <li><a href="#pse">Vom Wasserstoff zum Periodensystem</a></li>
+    <li><a href="#vergleich">Bohr-Modell und Orbitalmodell</a></li>
+   </ul>
   </div>
  </div>
+ <div class="prog" id="prog"></div>
 </nav>
-<header class="band hd" id="top">
- <div class="wrap">
-  <h1>Das Orbitalmodell</h1>
-  <ol class="toc">
-   <li><a href="#welle">Das Elektron ist eine Welle</a></li>
-   <li><a href="#wellen">Stehende Wellen und Knoten</a></li>
-   <li><a href="#topf">Der unendliche Potenzialtopf</a></li>
-   <li><a href="#schroedinger">Die Schrödinger-Gleichung</a></li>
-   <li><a href="#modell">Die Orbitale des Wasserstoffatoms</a></li>
-   <li><a href="#dichte">Dichte und Wahrscheinlichkeit</a></li>
-   <li><a href="#energie">Energie: Warum stürzt das Elektron nicht in den Kern?</a></li>
-   <li><a href="#quanten">Quantenzahlen, Spin und Pauli-Prinzip</a></li>
-   <li><a href="#einfuellen">Mehrere Elektronen: So entsteht das Periodensystem</a></li>
-   <li><a href="#gold">Fallbeispiel Gold</a></li>
-  </ol>
- </div>
+
+<header class="hero" id="top">
+ <h1>Das Orbital&shy;modell</h1>
+ <p>Wo ist das Elektron im Atom? Eine Erklärung in zwölf Schritten.</p>
+ <div class="cue">Scrollen<span></span></div>
 </header>
 
-<section class="band" id="welle">
- <div class="wrap">
-  <h2 class="h"><span class="num">1</span>Das Elektron ist eine Welle</h2>
-  <p>Bohr stellte sich das Atom wie ein kleines Planetensystem vor: Elektronen kreisen auf festen Bahnen um den Kern. Das erklärte die Energiestufen des Wasserstoffs – aber nicht, <em>warum</em> nur bestimmte Bahnen erlaubt sind. Außerdem widersprechen feste Bahnen der Heisenbergschen Unschärferelation: Ort und Impuls eines Elektrons lassen sich nicht gleichzeitig genau festlegen. Die Lösung kam 1924 von Louis de Broglie: Elektronen haben auch Welleneigenschaften.</p>
-  <div class="g2 t0">
-   <div class="card">
-    <h3>Die de-Broglie-Wellenlänge</h3>
-    <p class="formula">λ = h / p</p>
-    <p>Jedes Teilchen mit dem Impuls p hat eine Wellenlänge λ (h = 6,626·10⁻³⁴ J·s ist das Plancksche Wirkungsquantum). Für Elektronen, die mit der Spannung U beschleunigt wurden, gilt e·U = p²/(2m), also p = √(2·m·e·U).</p>
-    <label class="sl" for="dbU">Beschleunigungsspannung U: <b id="dbUv"></b></label>
-    <input type="range" class="full" id="dbU" min="0" max="100" value="87">
-    <div class="calc" id="dbc"></div>
-    <p class="small"><strong>Der Beweis:</strong> In der Elektronenbeugungsröhre fliegen Elektronen mit einigen Kilovolt durch eine dünne Graphitschicht. Auf dem Leuchtschirm entstehen Ringe – ein Beugungsmuster wie bei Licht am Gitter. Das funktioniert, weil λ etwa so groß ist wie die Abstände der Atome im Kristall (rund 0,1 bis 0,2 nm). Davisson und Germer wiesen die Elektronenbeugung 1927 erstmals nach.</p>
-   </div>
-   <div class="card">
-    <h3>Nur stehende Wellen passen ins Atom</h3>
-    <svg id="dbring" viewBox="0 0 300 300" role="img" aria-label="Elektronenwelle auf einer Kreisbahn"></svg>
-    <div class="chips2" id="dbch"></div>
-    <p class="small" id="dbt"></p>
-   </div>
-  </div>
-  <p class="merk mt"><strong>Merke:</strong> Ein Elektron im Atom ist eine stehende Welle. Erlaubt sind nur Wellen, die zu sich selbst passen – daraus folgen die festen Energiestufen. Das Bild der Kreisbahn ist nur ein Zwischenschritt: Die echte Elektronenwelle ist dreidimensional. Das sind die Orbitale.</p>
+<section class="story" id="modell" aria-label="Das Orbitalmodell Schritt für Schritt">
+ <div class="stage" id="stage">
+  <canvas id="cv" tabindex="0" aria-label="3D-Modell des Atoms. Ziehen oder Pfeiltasten zum Drehen."></canvas>
+  <div class="olab" id="olab"></div>
+  <div class="ohint">Ziehen zum Drehen</div>
+  <div class="oleg" id="oleg"></div>
+  <div class="scale" id="scale"></div>
+ </div>
+ <div class="steps">
+  <div class="step"><div class="card"><span class="sn">1 / 12</span><h3>Das Bohr-Modell</h3><p>Bohr ließ Elektronen auf festen Bahnen um den Kern kreisen – wie Planeten um die Sonne.</p><p class="m">Anschaulich, aber nicht richtig.</p></div></div>
+  <div class="step"><div class="card"><span class="sn">2 / 12</span><h3>Es gibt keine Bahn</h3><p>Ort und Impuls eines Elektrons lassen sich nie gleichzeitig genau bestimmen (Heisenberg). Eine feste Bahn kann es deshalb nicht geben.</p><p class="m">An ihre Stelle tritt eine Wolke.</p></div></div>
+  <div class="step"><div class="card"><span class="sn">3 / 12</span><h3>Eine Wolke aus Möglichkeiten</h3><p>Jeder Punkt ist ein möglicher Ort, an dem man das Elektron messen könnte. Wo die Wolke dicht ist, ist es oft anzutreffen.</p><span class="f">Dichte der Wolke = |ψ|²</span></div></div>
+  <div class="step"><div class="card"><span class="sn">4 / 12</span><h3>Das Orbital</h3><p>Ein Orbital ist der Raum, in dem das Elektron mit <b>90 %</b> Wahrscheinlichkeit zu finden ist. Beim 1s-Orbital ist das eine Kugel.</p></div></div>
+  <div class="step"><div class="card"><span class="sn">5 / 12</span><h3>Das Elektron ist eine Welle</h3><p>Wie eine gezupfte Saite bildet das Elektron eine stehende Welle. Nur Wellen, die genau passen, sind erlaubt – deshalb hat das Atom feste Energiestufen.</p><svg id="wmini" viewBox="0 0 320 96" role="img" aria-label="Schwingende Saite mit zwei Knoten"></svg><p class="m">Die orangen Punkte bewegen sich nie: Das sind Knoten.</p></div></div>
+  <div class="step"><div class="card"><span class="sn">6 / 12</span><h3>Knoten</h3><p>An einem Knoten ist ψ = 0 – dort ist das Elektron nie. Im Raum werden aus Knotenpunkten Knotenflächen. Das 2s-Orbital hat eine Knotenkugel.</p></div></div>
+  <div class="step"><div class="card"><span class="sn">7 / 12</span><h3>Mehr Knoten, mehr Energie</h3><p>Mehr Knoten bedeuten eine kürzere Welle und damit mehr Energie. Das 3s-Orbital hat schon zwei Knotenkugeln.</p><span class="f">Knotenflächen = n − 1</span></div></div>
+  <div class="step"><div class="card"><span class="sn">8 / 12</span><h3>Die Farben</h3><p>Die Saite schwingt mal nach oben, mal nach unten. Genauso hat ψ ein Vorzeichen: <span style="color:var(--pos);font-weight:600">plus</span> oder <span style="color:var(--neg);font-weight:600">minus</span>. Dazwischen liegt immer ein Knoten – hier eine Ebene durch den Kern.</p></div></div>
+  <div class="step"><div class="card"><span class="sn">9 / 12</span><h3>Die Formen</h3><p>Die Form hängt von der Nebenquantenzahl l ab.</p><div class="chips" id="cy0"></div></div></div>
+  <div class="step"><div class="card"><span class="sn">10 / 12</span><h3>Vier Quantenzahlen</h3><ul class="qz"><li><b>n</b><span>Schale: Größe und Energie</span></li><li><b>l</b><span>Form: s, p, d …</span></li><li><b>m</b><span>Ausrichtung im Raum</span></li><li><b>s</b><span>Spin: ↑ oder ↓</span></li></ul><div class="chips" id="cy1"></div></div></div>
+  <div class="step"><div class="card"><span class="sn">11 / 12</span><h3>Das Pauli-Prinzip</h3><p>Keine zwei Elektronen stimmen in allen vier Quantenzahlen überein. In jedes Orbital passen deshalb höchstens zwei – mit entgegengesetztem Spin: ↑↓.</p><p class="m">So entstehen Schalen – und das Periodensystem.</p><a class="go" href="#pse">Zum Periodensystem ↓</a></div></div>
+  <div class="step" id="frei"><div class="card"><span class="sn">12 / 12</span><h3>Jetzt du</h3><p class="m">Wähle ein Orbital und dreh es mit der Maus oder dem Finger.</p><div class="chips" id="fsub"></div><div class="chips" id="fvar"></div>
+   <div class="tg"><label><input type="checkbox" id="fpt" checked>Punkte</label><label><input type="checkbox" id="fsf">Oberfläche</label><label><input type="checkbox" id="fnd">Knoten</label><label><input type="checkbox" id="fph" checked>Farben</label></div></div></div>
  </div>
 </section>
 
-<section class="band" id="wellen">
- <div class="wrap">
-  <h2 class="h"><span class="num">2</span>Stehende Wellen und Knoten</h2>
-  <p>Kapitel 1 hat gezeigt: Im Atom ist das Elektron eine <strong>stehende Welle</strong> – ähnlich wie eine gezupfte Gitarrensaite. Jede stehende Welle hat Stellen, die sich nie bewegen: die <strong>Knoten</strong>. Dort ist ψ = 0, das Elektron ist dort also nie anzutreffen. Von der Saite (1D) über die Trommel (2D) kommen wir zum Orbital (3D).</p>
-  <div class="wv">
-   <div class="card">
-    <h3>1D: Die Gitarrensaite</h3>
-    <svg id="wstr" viewBox="0 0 600 170" role="img" aria-label="Schwingende Saite mit Knoten"></svg>
-    <div class="chips2" id="wsch"></div>
-    <p class="small" id="wst"></p>
-   </div>
-   <div class="card">
-    <h3>2D: Die Trommel</h3>
-    <canvas id="wdrum" aria-label="Schwingende Trommelfläche mit Knotenlinien"></canvas>
-    <div class="chips2" id="wdch"></div>
-    <p class="small" id="wdt"></p>
-   </div>
-   <div class="card">
-    <h3>3D: Das Orbital</h3>
-    <div class="fig3"><svg id="wpsi" role="img" aria-label="Wellenfunktion entlang einer Linie durch den Kern"></svg></div>
-    <p class="small" id="wpt"></p>
-    <button class="link" id="wgo">Knotenflächen im 3D-Modell zeigen</button>
-   </div>
+<section class="sec" id="pse">
+ <div class="rv">
+  <h2>Vom Wasserstoff zum Periodensystem</h2>
+  <p class="lead">Mit mehreren Elektronen werden die Orbitale nacheinander besetzt – von unten nach oben, je zwei pro Orbital.</p>
+ </div>
+ <div class="pse rv">
+  <div>
+   <div class="el"><span class="z" id="ez"></span><span class="sym" id="es"></span><span class="nm" id="en"></span></div>
+   <div class="ctrl"><button id="mi" aria-label="Vorheriges Element">−</button><input type="range" id="zr" min="1" max="36" value="8" aria-label="Ordnungszahl"><button id="pl" aria-label="Nächstes Element">+</button></div>
+   <div class="cfgl" id="c1"></div>
+   <div class="cfgs" id="c2"></div>
+   <p class="note" id="exc"></p>
+   <div class="qzp" id="qzp"></div>
   </div>
-  <div class="g2">
-   <div>
-    <h3>Was bedeuten die Farben?</h3>
-    <p>Die Saite schwingt mal nach oben, mal nach unten. Genauso hat die Wellenfunktion ψ ein Vorzeichen: <span class="dot" style="--c:var(--pos)"></span> plus oder <span class="dot" style="--c:var(--neg)"></span> minus. Benachbarte Bereiche zwischen zwei Knoten haben immer entgegengesetzte Vorzeichen.</p>
-    <p>Für die Aufenthaltswahrscheinlichkeit zählt nur ψ² – das ist immer positiv, so wie die Lautstärke einer Saite nicht davon abhängt, ob sie gerade nach oben oder unten ausschlägt. Wichtig wird das Vorzeichen erst bei Bindungen: Gleiche Vorzeichen überlappen und verstärken sich.</p>
-    <p><strong>Je mehr Knoten, desto mehr Energie:</strong> Eine Welle mit vielen Knoten hat eine kurze Wellenlänge – wie ein hoher Ton. Deshalb liegen Orbitale mit größerem n energetisch höher.</p>
-   </div>
-   <div>
-    <h3>Knoten zählen</h3>
-    <p>Ein Orbital hat insgesamt <strong>n − 1 Knotenflächen</strong>. Davon gehen <strong>l</strong> durch den Kern (Ebenen oder Kegel), die übrigen <strong>n − l − 1</strong> sind Kugeln um den Kern.</p>
-    <table>
-     <thead><tr><th>Orbital</th><th class="n">gesamt</th><th class="n">Kugeln</th><th class="n">durch den Kern</th></tr></thead>
-     <tbody>
-      <tr><td>1s</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
-      <tr><td>2s</td><td class="n">1</td><td class="n">1</td><td class="n">0</td></tr>
-      <tr><td>2p</td><td class="n">1</td><td class="n">0</td><td class="n">1</td></tr>
-      <tr><td>3s</td><td class="n">2</td><td class="n">2</td><td class="n">0</td></tr>
-      <tr><td>3p</td><td class="n">2</td><td class="n">1</td><td class="n">1</td></tr>
-      <tr><td>3d</td><td class="n">2</td><td class="n">0</td><td class="n">2</td></tr>
-      <tr><td>4f</td><td class="n">3</td><td class="n">0</td><td class="n">3</td></tr>
-     </tbody>
-    </table>
-   </div>
+  <div>
+   <div class="diag" id="diag"></div>
+   <p class="cap">Kästchen = Orbital, Pfeil = Elektron. Höher heißt mehr Energie. Tippe auf ein Kästchen für seine Quantenzahlen.</p>
+  </div>
+ </div>
+ <div class="atom rv">
+  <div class="afig" id="afig"><canvas id="acv" tabindex="0" aria-label="Alle besetzten Orbitale des Atoms. Ziehen oder Pfeiltasten zum Drehen."></canvas><div class="scale" id="ascale"></div></div>
+  <div class="legend">
+   <h3>Das ganze Atom</h3>
+   <p>Alle besetzten Orbitale gleichzeitig. Tippe auf eine Unterschale, um sie aus- oder einzublenden.</p>
+   <div class="chips" id="ash"></div>
   </div>
  </div>
 </section>
 
-<section class="band" id="topf">
- <div class="wrap">
-  <h2 class="h"><span class="num">3</span>Der unendliche Potenzialtopf</h2>
-  <p>Das einfachste Modell für ein eingesperrtes Elektron: Es kann sich nur zwischen zwei unendlich hohen Wänden im Abstand L bewegen. An den Wänden muss ψ = 0 sein – genau wie bei der eingespannten Saite aus Kapitel 2. Deshalb passen nur Wellen hinein, bei denen ein Vielfaches der halben Wellenlänge genau die Breite L ergibt.</p>
-  <div class="derive">
-   <div><span class="lbl2">Stehende Welle</span><b>n · λ/2 = L</b><span class="small">also λ = 2L/n</span></div>
-   <div><span class="lbl2">de Broglie</span><b>p = h/λ = n·h/(2L)</b><span class="small">Impuls aus der Wellenlänge</span></div>
-   <div><span class="lbl2">Energie</span><b>E<sub>n</sub> = p²/(2m) = n²·h²/(8m·L²)</b><span class="small">nur kinetische Energie, im Topf ist V = 0</span></div>
-  </div>
-  <div class="en">
-   <div>
-    <div class="chips2" id="tch"></div>
-    <div class="fig2"><svg id="tsvg" role="img" aria-label="Potenzialtopf mit Energieniveaus und Wellenfunktionen"></svg></div>
-    <label class="sl" for="tL">Topfbreite L: <b id="tLv"></b></label>
-    <input type="range" class="full" id="tL" min="30" max="200" value="100">
-   </div>
-   <div class="card">
-    <h3>Energien im Topf</h3>
-    <table id="ttab"></table>
-    <div class="calc" id="tcalc"></div>
-    <p class="merk"><strong>Merke:</strong> Halbe Breite bedeutet vierfache Energie (E ~ 1/L²). Je enger das Elektron eingesperrt ist, desto höher liegen die Stufen – und desto weiter liegen sie auseinander. Es gibt keine Energie null: Selbst im Grundzustand bewegt sich das Elektron (Nullpunktsenergie).</p>
-   </div>
-  </div>
+<section class="sec" id="vergleich">
+ <div class="rv">
+  <h2>Bohr-Modell und Orbitalmodell</h2>
+  <p class="lead">Was sich ändert – und was bleibt.</p>
  </div>
+ <table class="cmp rv">
+  <thead><tr><th></th><th>Bohr-Modell</th><th>Orbitalmodell</th></tr></thead>
+  <tbody>
+   <tr><td>Elektron</td><td>Teilchen auf einer Kreisbahn</td><td>stehende Welle</td></tr>
+   <tr><td>Ort</td><td>genau festgelegt</td><td>nur Wahrscheinlichkeit |ψ|²</td></tr>
+   <tr><td>Form</td><td>immer ein Kreis</td><td>Kugel, Hantel, Rosette …</td></tr>
+   <tr><td>Energie</td><td>E<sub>n</sub> = −13,6 eV/n², angenommen</td><td>dieselben Stufen, aus der Schrödinger-Gleichung berechnet</td></tr>
+   <tr><td>Quantenzahlen</td><td>n</td><td>n, l, m, s</td></tr>
+   <tr><td>Mehrere Elektronen</td><td>nicht erklärbar</td><td>Schalen, Unterschalen, Periodensystem</td></tr>
+  </tbody>
+ </table>
+ <p class="take rv">Das Orbitalmodell sagt nicht, <b>wo</b> das Elektron ist – sondern, <b>wo es wahrscheinlich ist</b>.</p>
 </section>
 
-<section class="band" id="schroedinger">
- <div class="wrap">
-  <h2 class="h"><span class="num">4</span>Die Schrödinger-Gleichung</h2>
-  <p>Erwin Schrödinger stellte 1926 die Gleichung auf, die beschreibt, welche Wellen ein Elektron bilden kann. Für zeitlich unveränderliche Zustände in einer Dimension lautet sie:</p>
-  <div class="eq">
-   <div class="term"><span class="tf" style="--c:var(--kin)">−<span class="fr"><span>ħ²</span><span>2m</span></span>·ψ″(x)</span><span class="tl">kinetische Energie</span></div>
-   <div class="op">+</div>
-   <div class="term"><span class="tf" style="--c:var(--pot)">V(x)·ψ(x)</span><span class="tl">potenzielle Energie</span></div>
-   <div class="op">=</div>
-   <div class="term"><span class="tf" style="--c:var(--ink)">E·ψ(x)</span><span class="tl">Gesamtenergie</span></div>
-  </div>
-  <div class="g3">
-   <div><h3>Was sie aussagt</h3><p>Es ist der Energiesatz in Wellenform: kinetische plus potenzielle Energie ergibt die Gesamtenergie. ψ″ ist die Krümmung der Welle. Stark gekrümmt heißt kurze Wellenlänge – und damit viel Bewegungsenergie. ħ = h/(2π).</p></div>
-   <div><h3>Was ψ bedeutet</h3><p>ψ selbst ist nicht messbar. Nach Max Born gibt |ψ|² die Wahrscheinlichkeitsdichte an. Weil das Elektron irgendwo sein muss, gilt die Normierung ∫|ψ|² dV = 1, also 100 %. Genau diese 100 % verteilen die Graphen in Kapitel 6.</p></div>
-   <div><h3>Woher die Stufen kommen</h3><p>Nicht jede Lösung ist erlaubt: Im Topf muss ψ an den Wänden null sein, im Atom muss ψ weit weg vom Kern gegen null gehen. Das klappt nur bei bestimmten Energien – so entstehen die Energiestufen. Probier es unten aus.</p></div>
-  </div>
-  <h3 class="sub">Ausprobieren: Welche Energie hat das Wasserstoffatom?</h3>
-  <div class="en">
-   <div>
-    <div class="fig2"><svg id="ssvg" role="img" aria-label="Lösung der Schrödinger-Gleichung für die gewählte Energie"></svg></div>
-    <label class="sl" for="sE">Geratene Energie E: <b id="sEv"></b></label>
-    <input type="range" class="full" id="sE" min="-1600" max="-50" value="-1000">
-    <div class="chips2" id="sch"></div>
-   </div>
-   <div class="card">
-    <p class="stat" id="sst"></p>
-    <p class="small">Der Rechner löst die Schrödinger-Gleichung für das Wasserstoffatom (V = −e²/(4πε₀·r), kugelsymmetrische Zustände) Schritt für Schritt vom Kern nach außen (Numerov-Verfahren). Gezeichnet ist r·ψ(r). Nur bei den richtigen Energien klingt die Welle nach außen ab. Sonst schießt sie nach oben oder unten weg – dann wäre die Gesamtwahrscheinlichkeit unendlich, also keine erlaubte Lösung.</p>
-    <p class="merk"><strong>Merke:</strong> Erlaubt sind nur E<sub>n</sub> = −13,6 eV/n². Im Raum hat die Gleichung drei Koordinaten, deshalb gibt es drei Quantenzahlen n, l und m. Ihre Lösungen sind die Orbitale im nächsten Kapitel. Die vierte Quantenzahl, der Spin, folgt erst aus der relativistischen Dirac-Gleichung.</p>
-   </div>
-  </div>
- </div>
-</section>
-
-<section class="band" id="modell">
- <div class="wrap">
-  <h2 class="h"><span class="num">5</span>Die Orbitale des Wasserstoffatoms</h2>
-  <p class="lead">Elektronen kreisen nicht auf Bahnen – sie bilden Wolken. Jeder Punkt ist ein möglicher Messort des Elektrons: Wo die Wolke dicht ist, ist die Aufenthaltswahrscheinlichkeit |ψ|² groß.</p>
-  <div class="viewer">
-   <div class="fig" id="fig"><canvas id="cv" tabindex="0" aria-label="Drehbare Punktwolke des gewählten Orbitals. Ziehen oder Pfeiltasten zum Drehen."></canvas><div class="hint">Ziehen zum Drehen</div><div class="scale" id="scale"></div></div>
-   <aside class="panel">
-    <div class="lbl">Unterschale</div><div class="chips" id="subs"></div>
-    <div class="lbl">Orbital</div><div class="chips" id="vars"></div>
-    <h3 id="oname">2p-Orbital</h3>
-    <dl class="facts" id="facts"></dl>
-    <p class="desc" id="desc"></p>
-    <p class="leg" id="leg"><span style="--c:var(--pos)">ψ positiv</span><span style="--c:var(--neg)">ψ negativ</span></p>
-    <div class="tg">
-     <label><input type="checkbox" id="tPt" checked>Punktwolke</label>
-     <label><input type="checkbox" id="tSf"><span>Oberfläche (<span id="pctl">90</span> %)</span></label>
-     <label><input type="checkbox" id="tNd">Knotenflächen</label>
-     <label><input type="checkbox" id="tPh" checked>Phasen färben</label>
-     <label><input type="checkbox" id="tAx" checked>Achsen</label>
-     <label><input type="checkbox" id="tRo" checked>Drehen</label>
-    </div>
-   </aside>
-  </div>
-  <p class="note">Berechnet aus den Wellenfunktionen des Wasserstoffatoms (8000 Zufallspunkte). Die Oberfläche umschließt den Raum, in dem das Elektron mit 90 % Wahrscheinlichkeit anzutreffen ist – das ist das „Orbital“ aus dem Schulbuch (den Prozentwert kannst du in Kapitel 6 ändern). Der Maßstab passt sich jedem Orbital an; achte auf den Balken unten links.</p>
- </div>
-</section>
-
-<section class="band" id="dichte">
- <div class="wrap">
-  <h2 class="h"><span class="num">6</span>Dichte und Wahrscheinlichkeit</h2>
-  <p>Die Punktwolke zeigt die Wahrscheinlichkeitsdichte |ψ|². Hier wird sie in absolute Zahlen übersetzt – für das oben gewählte <b id="dname"></b>. Mit dem Regler legst du fest, wie viel Wahrscheinlichkeit die Oberfläche im 3D-Modell einschließt.</p>
-  <div class="pc"><label class="sl" for="pct">Oberfläche umschließt <b id="pctv">90 %</b> der Aufenthaltswahrscheinlichkeit</label><input type="range" class="full" id="pct" min="50" max="99" value="90"></div>
-  <div class="g3 dg">
-   <div>
-    <h3>Dichte durch den Kern</h3>
-    <div class="fig3"><svg id="dg1" role="img" aria-label="Wahrscheinlichkeitsdichte entlang einer Linie durch den Kern"></svg></div>
-    <label class="zl"><input type="checkbox" id="dz">y-Achse 10× strecken (zeigt die äußeren Lappen)</label>
-    <p class="small" id="d1t"></p>
-   </div>
-   <div>
-    <h3>Radiale Verteilung</h3>
-    <div class="fig3"><svg id="dg2" role="img" aria-label="Radiale Wahrscheinlichkeitsverteilung"></svg></div>
-    <p class="small" id="d2t"></p>
-   </div>
-   <div>
-    <h3>Integral der radialen Verteilung</h3>
-    <div class="fig3"><svg id="dg4" role="img" aria-label="Integral der radialen Verteilung: Wahrscheinlichkeit innerhalb einer Kugel"></svg></div>
-    <p class="small" id="d4t"></p>
-   </div>
-   <div>
-    <h3>Wahrscheinlichkeit und Volumen</h3>
-    <div class="fig3"><svg id="dg3" role="img" aria-label="Eingeschlossene Wahrscheinlichkeit gegen das Volumen der Grenzfläche"></svg></div>
-    <p class="small">Die Grenzfläche umschließt immer die Orte mit der höchsten Dichte. Je mehr Wahrscheinlichkeit sie einschließen soll, desto schneller wächst ihr Volumen – für 100 % wäre es unendlich groß.</p>
-   </div>
-  </div>
-  <dl class="cd dres" id="dres"></dl>
- </div>
-</section>
-
-<section class="band" id="energie">
- <div class="wrap">
-  <h2 class="h"><span class="num">7</span>Energie: Warum stürzt das Elektron nicht in den Kern?</h2>
-  <div class="why">
-   <div><h3><span class="dot" style="--c:var(--pot)"></span>Der Kern zieht</h3><p>Plus und Minus ziehen sich an. Je näher das Elektron dem Kern kommt, desto niedriger ist seine <strong>potenzielle Energie</strong> – wie bei einem Ball, der bergab rollt.</p></div>
-   <div><h3><span class="dot" style="--c:var(--kin)"></span>Enge macht unruhig</h3><p>Das Elektron ist eine Welle. Wird es auf kleinen Raum eingesperrt, muss die Welle kürzer werden – und kurze Wellen haben viel <strong>kinetische Energie</strong> (Bewegungsenergie).</p></div>
-   <div><h3><span class="dot" style="--c:var(--ink)"></span>Der Kompromiss</h3><p>Zu nah: Die Bewegungsenergie wird riesig. Zu weit: Die Anziehung bleibt ungenutzt. Das Atom nimmt die Größe, bei der die <strong>Gesamtenergie</strong> am kleinsten ist.</p></div>
-  </div>
-  <div class="en">
-   <div>
-    <div class="legend2"><span style="--c:var(--kin)">kinetische Energie</span><span style="--c:var(--pot)">potenzielle Energie</span><span style="--c:var(--ink)">Gesamtenergie</span></div>
-    <div class="fig2"><svg id="esvg" role="img" aria-label="Energien in Abhängigkeit von der Größe der Elektronenwolke"></svg></div>
-    <label class="sl" for="er">Größe der Elektronenwolke: <b id="erv"></b> – schiebe und such das Minimum</label>
-    <input type="range" class="full" id="er" min="20" max="400" value="45">
-   </div>
-   <div class="card">
-    <div class="bars" id="ebars"></div>
-    <p class="stat" id="estat"></p>
-    <div class="merk"><strong>Merke:</strong> Im Wasserstoffatom hat das Elektron im Minimum E<sub>kin</sub> = +13,6 eV und E<sub>pot</sub> = −27,2 eV. Zusammen ergibt das E = −13,6 eV. Genau so viel Energie braucht man, um das Elektron abzulösen (Ionisierungsenergie).</div>
-    <details class="more"><summary>Für Profis: andere Kernladungen</summary>
-     <div class="chips2" id="zch"></div>
-     <dl class="cd" id="ezd"></dl>
-     <p class="exc" id="ezn"></p>
-    </details>
-   </div>
-  </div>
-  <div class="g2">
-   <div>
-    <h3>Die Energieleiter der Schalen</h3>
-    <svg id="eladder" viewBox="0 0 380 250" role="img" aria-label="Energieniveaus der Schalen im Wasserstoffatom"></svg>
-    <p class="small">Je größer n, desto weiter ist das Elektron vom Kern weg und desto höher (weniger negativ) ist seine Energie. Nach oben rücken die Stufen immer enger zusammen. Bei 0 eV ist das Elektron frei.</p>
-   </div>
-   <div>
-    <details class="more" open><summary>Die Formeln dahinter (für Interessierte)</summary>
-     <p><strong>Potenzielle Energie</strong> (Coulomb-Anziehung): E<sub>pot</sub> = −Z·e² / (4πε₀·r). Halber Abstand bedeutet doppelt so viel (negative) Energie.</p>
-     <p><strong>Kinetische Energie</strong> aus der Unschärferelation: Ein Elektron, das auf die Größe r eingesperrt ist, hat mindestens den Impuls p ≈ ħ/r. Daraus folgt E<sub>kin</sub> ≈ ħ²/(2m·r²) – halber Abstand bedeutet viermal so viel Energie. Deshalb gewinnt nah am Kern immer die kinetische Energie.</p>
-     <p>Im Minimum gilt der <strong>Virialsatz</strong>: E<sub>kin</sub> = −½·E<sub>pot</sub>. Für Wasserstoff liegt das Minimum genau beim Bohr-Radius a₀ = 52,9 pm.</p>
-    </details>
-   </div>
-  </div>
- </div>
-</section>
-
-<section class="band" id="quanten">
- <div class="wrap">
-  <h2 class="h"><span class="num">8</span>Quantenzahlen, Spin und Pauli-Prinzip</h2>
-  <p>Jeder Zustand eines Elektrons im Atom wird durch vier Quantenzahlen festgelegt. Drei davon kommen aus der Schrödinger-Gleichung im Raum, die vierte – der Spin – ist eine Eigenschaft des Elektrons selbst.</p>
-  <div class="g2 t0">
-   <div>
-    <table class="stack">
-     <thead><tr><th>Quantenzahl</th><th>Werte</th><th>Bedeutung</th></tr></thead>
-     <tbody>
-      <tr><td>n – Haupt&shy;quantenzahl</td><td>1, 2, 3, …</td><td>Schale (K, L, M, N), Größe und Energie</td></tr>
-      <tr><td>l – Neben&shy;quantenzahl</td><td>0 bis n − 1</td><td>Form: s (0), p (1), d (2), f (3)</td></tr>
-      <tr><td>m – Magnet&shy;quantenzahl</td><td>−l bis +l</td><td>Ausrichtung im Raum; 2l + 1 Orbitale</td></tr>
-      <tr><td>s – Spin&shy;quantenzahl</td><td>+½ oder −½</td><td>Spin ↑ oder ↓</td></tr>
-     </tbody>
-    </table>
-   </div>
-   <div class="card">
-    <h3>Zustände zählen</h3>
-    <div class="chips2" id="qch"></div>
-    <div id="qgrid"></div>
-    <div class="calc" id="qcalc"></div>
-   </div>
-  </div>
-  <div class="g2">
-   <div class="card">
-    <h3>Der Spin: Stern-Gerlach-Versuch (1922)</h3>
-    <div class="chips2" id="sgch"></div>
-    <svg id="sgsvg" viewBox="0 0 360 190" role="img" aria-label="Stern-Gerlach-Versuch"></svg>
-    <p class="small" id="sgt"></p>
-   </div>
-   <div>
-    <h3>Das Pauli-Prinzip (1925)</h3>
-    <p><strong>In einem Atom stimmen keine zwei Elektronen in allen vier Quantenzahlen überein.</strong> Haben zwei Elektronen dasselbe n, l und m – sitzen also im selben Orbital –, müssen sie sich im Spin unterscheiden. Deshalb fasst jedes Orbital höchstens zwei Elektronen: ↑↓.</p>
-    <p><strong>Was wäre ohne Pauli?</strong> Alle Elektronen würden ins energieärmste 1s-Orbital fallen. Es gäbe keine Schalen, keine Valenzelektronen, keine chemischen Bindungen wie wir sie kennen – und kein Periodensystem mit wiederkehrenden Eigenschaften.</p>
-    <button class="link" id="pgo">Im nächsten Kapitel ausprobieren: Schalter „Ohne Pauli-Prinzip“</button>
-   </div>
-  </div>
- </div>
-</section>
-
-<section class="band" id="einfuellen">
- <div class="wrap">
-  <h2 class="h"><span class="num">9</span>Mehrere Elektronen: So entsteht das Periodensystem</h2>
-  <p>Wähle ein Element von Wasserstoff bis Krypton. Die Kästchen füllen sich nach den drei Besetzungsregeln (unten); neu hinzugekommene Elektronen sind farbig. Tippe auf ein <strong>Kästchen</strong>, um die Quantenzahlen seiner Elektronen zu sehen, oder auf den <strong>Namen einer Unterschale</strong>, um ihr Orbital im 3D-Modell zu öffnen.</p>
-  <div class="cfg">
-   <div class="card">
-    <div class="el"><span class="z" id="ez"></span><span class="sym" id="es"></span><span class="nm" id="en"></span></div>
-    <div class="ctrl"><button id="mi" aria-label="Vorheriges Element">−</button><input type="range" id="zr" min="1" max="36" value="8" aria-label="Ordnungszahl"><button id="pl" aria-label="Nächstes Element">+</button></div>
-    <label class="zl"><input type="checkbox" id="noP">Ohne Pauli-Prinzip (Gedankenexperiment)</label>
-    <dl class="cd">
-     <dt>Elektronenkonfiguration</dt><dd id="c1"></dd>
-     <dt>Kurzschreibweise</dt><dd id="c2"></dd>
-     <dt>Ungepaarte Elektronen</dt><dd id="c3"></dd>
-     <dt id="c4t">Äußerste Schale</dt><dd id="c4"></dd>
-    </dl>
-    <p class="exc" id="exc"></p>
-    <div class="qzp" id="qzp"></div>
-    <details class="more"><summary id="qsum">Alle Elektronen mit ihren Quantenzahlen</summary><div class="scroll"><table id="qall"></table></div></details>
-   </div>
-   <div>
-    <div class="diag" id="diag"></div>
-    <p class="cap">Je höher die Zeile, desto höher die Energie. Jedes Kästchen ist ein Orbital (ein Wert von m), jeder Pfeil ein Elektron mit Spin ↑ (s = +½) oder ↓ (s = −½).</p>
-   </div>
-  </div>
-  <h3 class="sub">Das ganze Atom in 3D</h3>
-  <p>Hier siehst du alle besetzten Orbitale des gewählten Elements gleichzeitig – jede Unterschale in einer eigenen Farbe. Innere Elektronen schirmen die Kernladung ab: Ein äußeres Elektron „spürt“ nur die effektive Kernladung Z<sub>eff</sub>. Deshalb sind die inneren Schalen klein und dicht, die äußeren groß und dünn.</p>
-  <div class="atom">
-   <div class="afig" id="afig"><canvas id="acv" tabindex="0" aria-label="Alle besetzten Orbitale des Atoms als Oberflächen. Ziehen oder Pfeiltasten zum Drehen."></canvas><div class="hint">Ziehen zum Drehen</div><div class="scale" id="ascale"></div></div>
-   <div class="card">
-    <div class="lbl2">Unterschalen ein- und ausblenden</div>
-    <div class="chips2" id="ash"></div>
-    <p class="small" id="azr"></p>
-    <div class="scroll"><table id="azt"></table></div>
-    <p class="small">Modell: wasserstoffähnliche Orbitale, deren Größe mit 1/Z<sub>eff</sub> skaliert wird; Z<sub>eff</sub> nach den Slater-Regeln geschätzt.</p>
-   </div>
-  </div>
-  <h3 class="sub">Die drei Besetzungsregeln</h3>
-  <ol class="rules">
-   <li><strong>Energieprinzip:</strong> Elektronen besetzen zuerst die energieärmsten Orbitale: 1s → 2s → 2p → 3s → 3p → 4s → 3d → 4p. Merkhilfe: kleinere Summe n + l zuerst, bei Gleichstand kleineres n.</li>
-   <li><strong>Pauli-Prinzip:</strong> Ein Orbital fasst höchstens zwei Elektronen mit entgegengesetztem Spin – keine zwei Elektronen stimmen in allen vier Quantenzahlen überein (Kapitel 8).</li>
-   <li><strong>Hundsche Regel:</strong> Energiegleiche Orbitale werden erst einzeln mit parallelem Spin besetzt, dann gepaart – so stoßen sich die Elektronen am wenigsten ab.</li>
-  </ol>
- </div>
-</section>
-
-<section class="band" id="gold">
- <div class="wrap">
-  <h2 class="h"><span class="num">10</span>Fallbeispiel Gold: Warum braucht man die Relativitätstheorie?</h2>
-  <p>Silber und Gold stehen in derselben Gruppe und haben dieselbe Valenzkonfiguration (n−1)d¹⁰ ns¹. Das Orbitalmodell nach Schrödinger sagt für beide ein silbriges Metall voraus – Gold ist aber gelb. Die Schrödinger-Gleichung lässt die Relativitätstheorie weg; bei schweren Atomen ist das ein Fehler. Schiebe den Regler von „ohne“ nach „mit Relativität“.</p>
-  <div class="au">
-   <div class="card">
-    <svg id="bar" viewBox="0 0 320 150" role="img" aria-label="Metallbarren in der berechneten Farbe">
-     <defs>
-      <linearGradient id="gF" x1="0" y1="0" x2="0" y2="1"><stop id="f0" offset="0"/><stop id="f1" offset=".35"/><stop id="f2" offset=".55"/><stop id="f3" offset="1"/></linearGradient>
-      <linearGradient id="gT" x1="0" y1="0" x2="1" y2="1"><stop id="t0" offset="0"/><stop id="t1" offset=".6"/><stop id="t2" offset="1"/></linearGradient>
-     </defs>
-     <ellipse cx="160" cy="138" rx="150" ry="8" style="fill:var(--ink);opacity:.12"/>
-     <polygon points="72,24 248,24 282,62 38,62" fill="url(#gT)"/>
-     <polygon points="38,62 282,62 302,128 18,128" fill="url(#gF)"/>
-     <polyline points="38,62 282,62" style="stroke:rgba(255,255,255,.55);stroke-width:1.5;fill:none"/>
-    </svg>
-    <p class="cap2" id="auc"></p>
-    <input type="range" class="full" id="rel" min="0" max="100" value="100" aria-label="Relativistische Effekte von aus bis an">
-    <div class="aul"><span>ohne Relativität</span><span>mit Relativität</span></div>
-    <div class="spec"><div class="abs" id="sabs"></div><div class="edge" id="sedge"></div></div>
-    <div class="aul"><span>380 nm</span><span>sichtbares Licht</span><span>750 nm</span></div>
-    <p class="stat" id="aust"></p>
-   </div>
-   <div class="card"><svg id="lvl" viewBox="0 0 380 290" role="img" aria-label="Energieniveaus von d- und s-Orbitalen bei Silber und Gold"></svg></div>
-  </div>
-  <div class="g2">
-   <div>
-    <h3>Die Ursachenkette</h3>
-    <ol>
-     <li><strong>Hohe Kernladung:</strong> Gold hat 79 Protonen. Die 1s-Elektronen sind dadurch extrem schnell, etwa v ≈ Z/137 · c ≈ 0,58 c.</li>
-     <li><strong>Relativistische Massenzunahme:</strong> Bei 58 % der Lichtgeschwindigkeit ist das Elektron rund 22 % „schwerer“ (m = γ·m₀ mit γ ≈ 1,22). Da der Bahnradius umgekehrt proportional zur Masse ist, schrumpft das 1s-Orbital um etwa 18 %.</li>
-     <li><strong>Alle s-Orbitale schrumpfen mit:</strong> Auch das äußere 6s-Orbital hat innere „Ausläufer“ nahe am Kern (sieh dir 4s im 3D-Modell an). Es wird kleiner und energetisch abgesenkt.</li>
-     <li><strong>d-Orbitale dehnen sich aus:</strong> Sie kommen dem Kern kaum nahe und werden von den geschrumpften s-Schalen stärker abgeschirmt. Ihre Energie steigt.</li>
-     <li><strong>Die Lücke 5d → 6s schrumpft</strong> auf etwa 2,4 eV. Das entspricht blauem Licht (≈ 520 nm): Gold schluckt Blau und reflektiert Gelb und Rot. Bei Silber liegt die Lücke bei etwa 3,8 eV im UV – alles Sichtbare wird reflektiert, Silber bleibt silbern.</li>
-    </ol>
-    <p><button class="link" id="go4s">4s-Orbital im 3D-Modell ansehen</button></p>
-   </div>
-   <div>
-    <h3>Wie schnell sind 1s-Elektronen?</h3>
-    <div class="vrows" id="vrows"></div>
-    <p class="small">Abschätzung: v ≈ Z/137 · c und r<sub>rel</sub>/r = √(1 − v²/c²). Bei leichten Atomen ist der Effekt winzig; ab der 6. Periode prägt er die Chemie.</p>
-    <h3>Weitere Folgen der Relativität</h3>
-    <ul>
-     <li><strong>Quecksilber ist flüssig</strong> (Schmelzpunkt −39 °C): Das geschrumpfte 6s²-Paar bindet kaum. Ohne Relativität ergibt die Rechnung etwa 82 °C.</li>
-     <li><strong>Bleiakku:</strong> Rund 1,7 bis 1,8 V der 2,1 V Zellspannung gehen auf relativistische Effekte zurück.</li>
-     <li><strong>Gold ist besonders edel:</strong> Das tief liegende 6s-Elektron gibt Gold eine hohe Ionisierungsenergie (9,2 eV, Silber 7,6 eV) und eine hohe Elektronenaffinität (2,3 eV). Gold kann sogar Anionen bilden, z. B. Au⁻ in Caesiumaurid CsAu.</li>
-     <li><strong>Inertpaareffekt:</strong> Tl, Pb und Bi geben ihr 6s²-Paar ungern ab – deshalb ist Pb²⁺ stabiler als Pb⁴⁺.</li>
-    </ul>
-   </div>
-  </div>
- </div>
-</section>
-
+<footer>Berechnet aus den Wellenfunktionen des Wasserstoffatoms. Bei mehreren Elektronen werden die Größen über die effektive Kernladung (Slater-Regeln) genähert.</footer>
 <script>/* three.js r128, MIT-Lizenz, direkt eingebettet */
 /**
  * @license
@@ -752,412 +329,142 @@ function nodal(F){const {psi,b,h,r97}=F,N=GN-1,o=-b+h/2,G=new Float32Array(N*N*N
   for(let q=1;q+1<poly.length;q++)for(const v of [poly[0],poly[q],poly[q+1]]){P.push(...v.p);Nn.push(...v.n)}}
  return{pos:new Float32Array(P),nor:new Float32Array(Nn)}}
 
-const cv=$('cv'),fig=$('fig');
-let ndOn=false,ndObj=null,PCT=90,W=0,H=0,dpr=1,sub='2p',vi=2,F=null,yaw=.6,pitch=.38,auto=!RM,phase=true,axes=true,ptsOn=true,srfOn=false,drag=false,lx=0,ly=0,dirty=true;
-$('tRo').checked=auto;
-let R=null;
-try{if(window.THREE)R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){R=null}
-if(!R)fig.insertAdjacentHTML('beforeend','<p class="hint" style="top:44%;left:0;right:0;text-align:center;padding:0 20px">Die 3D-Ansicht braucht WebGL. Bitte die Seite in einem aktuellen Browser öffnen.</p>');
-const T=window.THREE;
-let scene,cam,grp,ptsObj=null,srfObj=null,axObj=null,nuc,ptMat;
-const C={pos:0xf07a45,neg:0x3d8fc0,mono:0x7d8a90},PC={pos:[.94,.48,.27],neg:[.24,.56,.75],mono:[.42,.48,.52]};
-const labs=['x','y','z'].map(t=>{const d=document.createElement('span');d.className='axl';d.textContent=t;fig.appendChild(d);return d});
-if(R){scene=new T.Scene();scene.fog=null;
- cam=new T.OrthographicCamera(-1,1,1,-1,.1,100);scene.add(cam);
- const dl=new T.DirectionalLight(0xffffff,.85);dl.position.set(-1,1.3,1.2);cam.add(dl);scene.add(new T.AmbientLight(0xffffff,.5));
- grp=new T.Group();scene.add(grp);
- ptMat=new T.PointsMaterial({size:2.2,sizeAttenuation:false,vertexColors:true,transparent:true,opacity:.85,depthWrite:false});
- nuc=new T.Mesh(new T.SphereGeometry(1,14,10),new T.MeshBasicMaterial({color:0x333333}));grp.add(nuc)}
-function paintPts(){if(!ptsObj)return;const g=ptsObj.geometry,col=g.attributes.color.array,sg=ptsObj.userData.sg;
- for(let i=0;i<sg.length;i++){const c=phase?(sg[i]>0?PC.pos:PC.neg):PC.mono;col[i*3]=c[0];col[i*3+1]=c[1];col[i*3+2]=c[2]}g.attributes.color.needsUpdate=true}
-function makePts(key){if(pcache[key])return pcache[key];const {P,n}=sample(F,sub),pos=new Float32Array(n*3),sg=new Int8Array(n);
- for(let i=0;i<n;i++){pos[i*3]=P[i*4];pos[i*3+1]=P[i*4+2];pos[i*3+2]=-P[i*4+1];sg[i]=P[i*4+3]}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(n*3),3));
- const o=new T.Points(g,ptMat);o.userData.sg=sg;return pcache[key]=o}
-function makeSrf(key){key+='|'+PCT;if(scache[key])return scache[key];const g0=new T.Group();
- for(const L of surface(F,isoAt(F,PCT).c)){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(L.pos,3));g.setAttribute('normal',new T.BufferAttribute(L.nor,3));
-  for(const [side,ro,dw] of [[T.BackSide,1,false],[T.FrontSide,2,true]]){const m=new T.Mesh(g,new T.MeshPhongMaterial({side,transparent:true,depthWrite:dw,shininess:55,specular:0x2a2a2a}));m.renderOrder=ro;m.userData.sg=L.sg;g0.add(m)}}
- return scache[key]=g0}
-const ncache={};
-function makeNd(key){if(key in ncache)return ncache[key];const L=nodal(F);if(!L.pos.length)return ncache[key]=null;
- const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(L.pos,3));g.setAttribute('normal',new T.BufferAttribute(L.nor,3));
- const m=new T.Mesh(g,new T.MeshPhongMaterial({color:0x9aa6ab,emissive:0x1c2224,side:T.DoubleSide,transparent:true,opacity:.42,depthWrite:false,shininess:20}));m.renderOrder=3;return ncache[key]=m}
-function styleSrf(){if(!srfObj)return;srfObj.visible=srfOn;
- for(const m of srfObj.children){m.material.color.setHex(phase?(m.userData.sg>0?C.pos:C.neg):C.mono);m.material.opacity=ptsOn?.4:.8;m.material.needsUpdate=true}}
-function placeAxes(){if(!R)return;if(axObj){grp.remove(axObj);axObj.geometry.dispose()}
- const L=F.b*.92,v=[-L,0,0,L,0,0, 0,0,L,0,0,-L, 0,-L,0,0,L,0];
- const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(v),3));
- axObj=new T.LineSegments(g,new T.LineBasicMaterial({color:0x7d8a90,transparent:true,opacity:.45}));grp.add(axObj)}
-function camFit(){if(!R||!W||!F)return;const e=F.b/.92;
- if(W>=H){cam.top=e;cam.bottom=-e;cam.right=e*W/H;cam.left=-cam.right}else{cam.right=e;cam.left=-e;cam.top=e*H/W;cam.bottom=-cam.top}
- cam.position.set(0,0,4*F.b);cam.near=.01*F.b;cam.far=10*F.b;cam.updateProjectionMatrix();nuc.scale.setScalar(F.b*.014)}
-const AXV=[[1,0,0],[0,0,-1],[0,1,0]],tmp=R?new T.Vector3():null;
-function render(){if(!R||!W||!F)return;grp.rotation.set(pitch,yaw,0);grp.updateMatrixWorld();R.render(scene,cam);
- labs.forEach((d,i)=>{d.style.display=axes?'':'none';if(!axes)return;const L=F.b*.99,a=AXV[i];
-  tmp.set(a[0]*L,a[1]*L,a[2]*L).applyMatrix4(grp.matrixWorld).project(cam);
-  const x=Math.max(10,Math.min(W-10,(tmp.x+1)/2*W)),y=Math.max(10,Math.min(H-10,(1-tmp.y)/2*H));d.style.transform=`translate(${x-5}px,${y-9}px)`})}
-function upScale(){if(!F||!W)return;const s=Math.min(W,H)*.46/F.b,want=F.b/2.5;
- const len=[1,2,5,10,20].reduce((a,c)=>Math.abs(c-want)<Math.abs(a-want)?c:a);
- $('scale').innerHTML=`<i style="width:${(len*s).toFixed(0)}px"></i>${len} a₀ ≈ ${Math.round(len*52.9).toLocaleString('de-DE')} pm`}
-function resize(){W=fig.clientWidth;H=fig.clientHeight;dpr=Math.min(2,devicePixelRatio||1);if(R){R.setPixelRatio(dpr);R.setSize(W,H,false)}camFit();upScale();dirty=true}
-new ResizeObserver(resize).observe(fig);
-function loop(){if(auto&&!drag){yaw+=.004;dirty=true}if(dirty){render();dirty=false}requestAnimationFrame(loop)}
-const nameOf=(s,a)=>`${s}${a.v?`<sub>${a.v}</sub>`:''}`;
-const FD={'z³':'Zwei Lappen entlang der z-Achse, dazu zwei Ringe. Knotenflächen: die xy-Ebene und zwei Kegel um die z-Achse.',
- 'xz²':'Sechs Lappen. Knotenflächen: die yz-Ebene und zwei Kegel um die z-Achse.','yz²':'Sechs Lappen. Knotenflächen: die xz-Ebene und zwei Kegel um die z-Achse.',
- 'xyz':'Acht Lappen in Richtung der Raumdiagonalen; alle drei Koordinatenebenen sind Knotenebenen.',
- 'z(x²−y²)':'Acht Lappen; Knotenebenen sind die xy-Ebene und die beiden Diagonalebenen x = ±y.',
- 'x(x²−3y²)':'Sechs Lappen rund um die z-Achse; drei senkrechte Knotenebenen schneiden sich in der z-Achse.','y(3x²−y²)':'Sechs Lappen rund um die z-Achse; drei senkrechte Knotenebenen schneiden sich in der z-Achse.'};
-function desc(s,v){const n=+s[0],l=s[1],rn=n-LT.indexOf(l)-1;
- const rad=rn?` Dazu ${rn===1?'eine kugelförmige Knotenfläche':rn+' kugelförmige Knotenflächen'}.`:'';
- if(l==='s')return'Kugelsymmetrisch – die Aufenthaltswahrscheinlichkeit hängt nur vom Abstand zum Kern ab.'+(n>1?` ${n-1===1?'Eine kugelförmige Knotenfläche':`${n-1} kugelförmige Knotenflächen`} (ψ = 0) teilen die Wolke in ${n} Schalen.`:' Die Dichte ist direkt am Kern am größten.');
- if(l==='p')return`Hantelförmig: zwei Lappen entlang der ${v}-Achse mit entgegengesetztem Vorzeichen von ψ. Durch den Kern verläuft eine Knotenebene.`+rad;
- if(l==='f')return FD[v]+rad+' 4f-Orbitale werden bei den Lanthanoiden besetzt.';
- let t=v==='z²'?'Hantel entlang der z-Achse mit einem Ring in der xy-Ebene. Statt Ebenen hat es zwei kegelförmige Knotenflächen.':v==='x²−y²'?'Rosette aus vier Lappen direkt auf der x- und y-Achse; zwei Knotenebenen durch den Kern.':`Rosette aus vier Lappen zwischen den Achsen in der ${v[0]}${v[1]}-Ebene; zwei Knotenebenen durch den Kern.`;
- return t+rad+(n===4?' 4d-Orbitale werden in der 5. Periode besetzt (Yttrium bis Cadmium).':'')}
-function show(){const key=sub+vi;F=field(sub,vi);
- if(R){if(ptsObj)grp.remove(ptsObj);ptsObj=makePts(key);paintPts();ptsObj.visible=ptsOn;grp.add(ptsObj);
-  if(srfObj)grp.remove(srfObj);srfObj=null;if(srfOn){srfObj=makeSrf(key);grp.add(srfObj);styleSrf()}
-  if(ndObj)grp.remove(ndObj);ndObj=null;if(ndOn){ndObj=makeNd(key);if(ndObj)grp.add(ndObj)}
-  placeAxes();camFit()}
- upScale();dirty=true;$('busy')?.remove();upDens()}
-function setOrb(s,i){sub=s;vi=i;const l=s[1],L=LT.indexOf(l),n=+s[0],a=ANG[l][i];
- $('subs').innerHTML=SUBS.map(x=>`<button class="chip" data-s="${x}" aria-pressed="${x===s}">${x}</button>`).join('');
- $('vars').innerHTML=ANG[l].map((o,j)=>`<button class="chip" data-i="${j}" aria-pressed="${j===i}">${nameOf(s,o)}</button>`).join('');
- $('oname').innerHTML=nameOf(s,a)+'-Orbital';
- $('facts').innerHTML=[['Hauptquantenzahl n',n],['Nebenquantenzahl l',`${L} (${l})`],['Orbitale in der Unterschale',2*L+1],['Max. Elektronen',2*(2*L+1)],['Kugelförmige Knotenflächen',n-L-1],['Knotenflächen durch den Kern',L],['Energie E (H-Atom)',fE(-RY/n/n)],['Kinetische Energie E<sub>kin</sub>','+'+fE(RY/n/n)],['Potenzielle Energie E<sub>pot</sub>',fE(-2*RY/n/n)]].map(([x,y])=>`<dt>${x}</dt><dd>${y}</dd>`).join('');
- $('desc').textContent=desc(s,a.v);
- if(!$('busy'))fig.insertAdjacentHTML('beforeend','<span class="busy" id="busy">Berechne …</span>');
- setTimeout(show,20)}
-$('subs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const s=b.dataset.s;setOrb(s,s[1]==='p'?2:0)}});
-$('vars').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setOrb(sub,+b.dataset.i)});
-cv.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-lx)*.008;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-ly)*.008));lx=e.clientX;ly=e.clientY;dirty=true});
-const up=()=>{drag=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];if(k){e.preventDefault();yaw+=k[0];pitch=Math.max(-1.5,Math.min(1.5,pitch+k[1]));dirty=true}});
-$('tPh').addEventListener('change',e=>{phase=e.target.checked;$('leg').style.visibility=phase?'visible':'hidden';paintPts();styleSrf();dirty=true});
-$('tAx').addEventListener('change',e=>{axes=e.target.checked;if(axObj)axObj.visible=axes;dirty=true});
-$('tRo').addEventListener('change',e=>{auto=e.target.checked});
-$('tNd').addEventListener('change',e=>{ndOn=e.target.checked;if(ndOn&&R){if(!$('busy'))fig.insertAdjacentHTML('beforeend','<span class="busy" id="busy">Berechne …</span>');setTimeout(show,20)}else{if(ndObj)ndObj.visible=false;dirty=true}});
-$('tPt').addEventListener('change',e=>{ptsOn=e.target.checked;if(ptsObj)ptsObj.visible=ptsOn;styleSrf();dirty=true});
-$('tSf').addEventListener('change',e=>{srfOn=e.target.checked;if(srfOn&&!srfObj&&R){fig.insertAdjacentHTML('beforeend','<span class="busy" id="busy">Berechne …</span>');setTimeout(show,20)}else{styleSrf();dirty=true}});
+const RY=13.606,A0=52.92;
+const nf=(v,d=1)=>v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const nameOf=(s,a)=>`${s}${a&&a.v?`<sub>${a.v}</sub>`:''}`;
+function vis(el,cb){let v=false;new IntersectionObserver(es=>{v=es[0].isIntersecting;cb&&cb(v)}).observe(el);return()=>v}
 
+// ================= Bühne =================
+const cv=$('cv'),stg=$('stage');let R=null;
+try{if(window.THREE)R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){R=null}
+if(!R)stg.insertAdjacentHTML('beforeend','<p class="ohint" style="top:45%;left:0;right:0;text-align:center">Die 3D-Ansicht braucht WebGL.</p>');
+const T=window.THREE;let scene,cam,grp,nuc,bohr,ring,eSph;
+const COL={pos:[.94,.48,.27],neg:[.24,.56,.75],mono:[.45,.5,.54]};
+if(R){scene=new T.Scene();cam=new T.OrthographicCamera(-1,1,1,-1,.01,100);scene.add(cam);
+ const dl=new T.DirectionalLight(0xffffff,.8);dl.position.set(-1,1.3,1.2);cam.add(dl);scene.add(new T.AmbientLight(0xffffff,.55));
+ grp=new T.Group();scene.add(grp);
+ nuc=new T.Mesh(new T.SphereGeometry(1,16,12),new T.MeshBasicMaterial({color:0x222222}));grp.add(nuc);
+ bohr=new T.Group();const pts=[];for(let k=0;k<=128;k++){const a=k/128*2*Math.PI;pts.push(new T.Vector3(Math.cos(a),0,Math.sin(a)))}
+ ring=new T.LineLoop(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:0x333333,transparent:true,opacity:0}));
+ eSph=new T.Mesh(new T.SphereGeometry(1,16,12),new T.MeshBasicMaterial({color:0xf07a45,transparent:true,opacity:0}));
+ bohr.add(ring,eSph);grp.add(bohr)}
+const LC={};
+function layer(s,i){const key=s+i;if(LC[key])return LC[key];const F=field(s,i),L={key,s,i,F,b:F.b};
+ if(R){const {P,n}=sample(F,s),pos=new Float32Array(n*3),sg=new Int8Array(n);
+  for(let j=0;j<n;j++){pos[j*3]=P[j*4];pos[j*3+1]=P[j*4+2];pos[j*3+2]=-P[j*4+1];sg[j]=P[j*4+3]}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(n*3),3));
+  L.pts=new T.Points(g,new T.PointsMaterial({size:2.4,sizeAttenuation:false,vertexColors:true,transparent:true,opacity:0,depthWrite:false}));L.pts.userData.sg=sg;
+  L.srf=new T.Group();
+  for(const S of surface(F,isoAt(F,90).c)){const gg=new T.BufferGeometry();gg.setAttribute('position',new T.BufferAttribute(S.pos,3));gg.setAttribute('normal',new T.BufferAttribute(S.nor,3));
+   for(const [side,front] of [[T.BackSide,false],[T.FrontSide,true]]){const m=new T.Mesh(gg,new T.MeshPhongMaterial({side,transparent:true,opacity:0,depthWrite:false,shininess:18,specular:0x111111}));m.renderOrder=front?2:1;m.userData={sg:S.sg,front};L.srf.add(m)}}
+  const N=nodal(F);if(N.pos.length){const gn=new T.BufferGeometry();gn.setAttribute('position',new T.BufferAttribute(N.pos,3));gn.setAttribute('normal',new T.BufferAttribute(N.nor,3));
+   L.nd=new T.Mesh(gn,new T.MeshPhongMaterial({color:0x8d979c,emissive:0x202426,side:T.DoubleSide,transparent:true,opacity:0,depthWrite:false,shininess:10}));L.nd.renderOrder=3}}
+ return LC[key]=L}
+let phase=true;
+function paint(L){if(!L||!L.pts)return;const c=L.pts.geometry.attributes.color,a=c.array,sg=L.pts.userData.sg;
+ for(let j=0;j<sg.length;j++){const k=phase?(sg[j]>0?COL.pos:COL.neg):COL.mono;a[j*3]=k[0];a[j*3+1]=k[1];a[j*3+2]=k[2]}c.needsUpdate=true;
+ for(const m of L.srf.children){const k=phase?(m.userData.sg>0?COL.pos:COL.neg):COL.mono;m.material.color.setRGB(k[0],k[1],k[2])}}
+let cur=null,want=null,pend=false,CE=2.3,CEt=2.3,W=0,H=0,yaw=.5,pitch=.42,drag=false,lx=0,ly=0;
+const O={pts:0,srf:0,nd:0,bohr:0},TG={pts:0,srf:0,nd:0,bohr:0};
+function setState(st){want=st;TG.bohr=st.bohr||0;if(st.phase!==undefined&&st.phase!==phase){phase=st.phase;if(cur)paint(cur)}
+ const L=layer(st.o,st.i);CEt=st.zoom||L.b/.92;
+ if(!cur||cur.key!==L.key){pend=true;TG.pts=TG.srf=TG.nd=0}else{TG.pts=st.pts||0;TG.srf=st.srf||0;TG.nd=st.nd||0}
+ const a=ANG[st.o[1]][st.i];$('olab').innerHTML=(st.bohr||0)>=.9&&!st.pts?'Bohr-Bahn':nameOf(st.o,a)+'-Orbital';
+ const leg=[];if(phase&&((st.pts||0)+(st.srf||0))>0&&!((st.bohr||0)>=.9))leg.push('<span style="--c:var(--pos)">ψ > 0</span>','<span style="--c:var(--neg)">ψ < 0</span>');if(st.nd)leg.push('<span class="nd" style="--c:#8d979c">Knotenfläche (ψ = 0)</span>');
+ $('oleg').innerHTML=leg.join('')}
+function camFit(){if(!R||!W)return;const e=CE;if(W>=H){cam.top=e;cam.bottom=-e;cam.right=e*W/H;cam.left=-cam.right}else{cam.right=e;cam.left=-e;cam.top=e*H/W;cam.bottom=-cam.top}
+ cam.position.set(0,0,4*e);cam.near=.01*e;cam.far=10*e;cam.updateProjectionMatrix();nuc.scale.setScalar(e*.013);eSph.scale.setScalar(Math.max(.06,e*.03));
+ const ppu=Math.min(W,H)/2/e,want=e*A0/2.6,len=[20,50,100,200,500,1000].reduce((a,c)=>Math.abs(c-want)<Math.abs(a-want)?c:a);
+ $('scale').innerHTML=`<i style="width:${(len/A0*ppu).toFixed(0)}px"></i>${len} pm`}
+function resize(){W=stg.clientWidth;H=stg.clientHeight;if(R){R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.setSize(W,H,false)}camFit()}
+new ResizeObserver(resize).observe(stg);
+cv.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-lx)*.008;if(e.pointerType==='mouse')pitch=Math.max(-1.4,Math.min(1.4,pitch+(e.clientY-ly)*.008));lx=e.clientX;ly=e.clientY});
+const up=()=>{drag=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]}[e.key];if(k){e.preventDefault();yaw+=k[0];pitch=Math.max(-1.4,Math.min(1.4,pitch+k[1]))}});
+const stVis=vis(stg);let last=performance.now(),eAng=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const k=RM?1:1-Math.exp(-dt*4.5);
+ for(const q in O)O[q]+=(TG[q]-O[q])*k;
+ if(pend&&O.pts<.02&&O.srf<.02&&O.nd<.02&&R){if(cur){grp.remove(cur.pts,cur.srf);if(cur.nd)grp.remove(cur.nd)}cur=layer(want.o,want.i);grp.add(cur.pts,cur.srf);if(cur.nd)grp.add(cur.nd);paint(cur);pend=false;TG.pts=want.pts||0;TG.srf=want.srf||0;TG.nd=want.nd||0}
+ if(Math.abs(CEt-CE)>1e-4){CE+=(CEt-CE)*(RM?1:1-Math.exp(-dt*3));camFit()}
+ if(R&&stVis()){
+  if(cur){cur.pts.material.opacity=.9*O.pts;cur.pts.visible=O.pts>.01;const sf=1-.35*Math.min(1,O.pts);for(const m of cur.srf.children){m.material.opacity=(m.userData.front?.72:.42)*O.srf*sf;m.visible=O.srf>.01}if(cur.nd){cur.nd.material.opacity=.55*O.nd;cur.nd.visible=O.nd>.01}}
+  ring.material.opacity=.75*O.bohr;eSph.material.opacity=O.bohr;bohr.visible=O.bohr>.01;
+  eAng+=dt*(RM?0:1.5);eSph.position.set(Math.cos(eAng),0,Math.sin(eAng));
+  if(!drag&&!RM)yaw+=dt*.2;grp.rotation.set(pitch,yaw,0);R.render(scene,cam)}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+// ================= Karten (Scrollytelling) =================
+const STEPS=[
+ {o:'1s',i:0,bohr:1,zoom:2.2},
+ {o:'1s',i:0,bohr:.7,pts:1},
+ {o:'1s',i:0,pts:1},
+ {o:'1s',i:0,pts:.35,srf:1},
+ {o:'1s',i:0,pts:1},
+ {o:'2s',i:0,pts:1,nd:1},
+ {o:'3s',i:0,pts:1,nd:1},
+ {o:'2p',i:2,pts:1,nd:1},
+ {cyc:'cy0',list:[['1s',0,'s: Kugel'],['2p',2,'p: Hantel'],['3d',0,'d: Rosette']],pts:.25,srf:1},
+ {cyc:'cy1',list:[['2p',0,'m: x'],['2p',1,'m: y'],['2p',2,'m: z']],pts:.25,srf:1},
+ {o:'2p',i:2,pts:.25,srf:1},
+ {free:true}];
+const stepEls=[...document.querySelectorAll('.step')];let act=-1,cyT=0,cyI=0;
+function cyShow(st){const [o,i]=st.list[cyI];setState({o,i,pts:st.pts,srf:st.srf,phase:true});$(st.cyc).querySelectorAll('button').forEach((b,q)=>b.setAttribute('aria-pressed',q===cyI))}
+for(const st of STEPS)if(st.cyc){$(st.cyc).innerHTML=st.list.map((x,q)=>`<button data-q="${q}" aria-pressed="false">${x[2]}</button>`).join('');
+ $(st.cyc).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cyI=+b.dataset.q;clearInterval(cyT);cyShow(st);if(!RM)cyT=setInterval(()=>{cyI=(cyI+1)%st.list.length;cyShow(st)},3200)})}
+function activate(k){if(k===act)return;act=k;stepEls.forEach((el,q)=>el.classList.toggle('on',q===k));clearInterval(cyT);const st=STEPS[k];
+ if(st.free)setState(FS);else if(st.cyc){cyI=0;cyShow(st);if(!RM)cyT=setInterval(()=>{cyI=(cyI+1)%st.list.length;cyShow(st)},3200)}else setState({...st,phase:true})}
+function pick(){const mob=innerWidth<900,y=mob?innerHeight*.77:innerHeight*.5;let best=-1,bd=1e9;
+ stepEls.forEach((el,q)=>{const r=el.querySelector('.card').getBoundingClientRect();if(r.bottom<(mob?innerHeight*.48:0)||r.top>innerHeight)return;const d=Math.abs((r.top+r.bottom)/2-y);if(d<bd){bd=d;best=q}});
+ if(best<0)best=scrollY<stg.parentElement.offsetTop?0:Math.max(act,0);activate(best)}
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}},{threshold:.15});
+document.querySelectorAll('.card,.rv').forEach(el=>RM?el.classList.add('in'):io.observe(el));
+// Saite in Karte 5
+const WM=$('wmini');
+function drawMini(t){const n=3,amp=RM?1:Math.cos(t*2.6),x=u=>16+288*u;let ln='',fp='',fn='';
+ for(let q=0;q<=180;q++){const u=q/180,v=Math.sin(n*Math.PI*u)*amp,y=48-30*v;ln+=`${q?'L':'M'}${x(u).toFixed(1)},${y.toFixed(1)}`;fp+=`${q?'L':'M'}${x(u).toFixed(1)},${(v>0?y:48).toFixed(1)}`;fn+=`${q?'L':'M'}${x(u).toFixed(1)},${(v<0?y:48).toFixed(1)}`}
+ let s=`<line x1="16" x2="304" y1="48" y2="48" style="stroke:var(--line);stroke-width:2"/><path d="${fp}Z" style="fill:var(--pos);opacity:.3"/><path d="${fn}Z" style="fill:var(--neg);opacity:.3"/><path d="${ln}" style="fill:none;stroke:var(--ink);stroke-width:3"/>`;
+ for(const xx of [16,304])s+=`<rect x="${xx-4}" y="26" width="8" height="44" rx="2" style="fill:var(--mute)"/>`;
+ for(let j=1;j<n;j++)s+=`<circle cx="${x(j/n)}" cy="48" r="6.5" style="fill:var(--bg);stroke:var(--acc);stroke-width:3"/>`;WM.innerHTML=s}
+const wmVis=vis(WM);drawMini(0);const t0=performance.now();(function wl(){if(wmVis()&&!RM)drawMini((performance.now()-t0)/1000);requestAnimationFrame(wl)})();
+
+// ================= Freies Ausprobieren =================
+const FS={o:'2p',i:2,pts:1,srf:0,nd:0,phase:true};
+function upFree(){$('fsub').innerHTML=SUBS.map(x=>`<button data-s="${x}" aria-pressed="${x===FS.o}">${x}</button>`).join('');
+ $('fvar').innerHTML=ANG[FS.o[1]].length>1?ANG[FS.o[1]].map((a,q)=>`<button data-i="${q}" aria-pressed="${q===FS.i}">${nameOf(FS.o,a)}</button>`).join(''):'';
+ FS.pts=$('fpt').checked?1:0;FS.srf=$('fsf').checked?1:0;FS.nd=$('fnd').checked?1:0;FS.phase=$('fph').checked;
+ if(STEPS[act]&&STEPS[act].free)setState(FS)}
+$('fsub').addEventListener('click',e=>{const b=e.target.closest('button');if(b){FS.o=b.dataset.s;FS.i=FS.o[1]==='p'?2:0;upFree()}});
+$('fvar').addEventListener('click',e=>{const b=e.target.closest('button');if(b){FS.i=+b.dataset.i;upFree()}});
+for(const id of ['fpt','fsf','fnd','fph'])$(id).addEventListener('change',upFree);
+
+// ================= Periodensystem =================
 const EL='H Wasserstoff|He Helium|Li Lithium|Be Beryllium|B Bor|C Kohlenstoff|N Stickstoff|O Sauerstoff|F Fluor|Ne Neon|Na Natrium|Mg Magnesium|Al Aluminium|Si Silicium|P Phosphor|S Schwefel|Cl Chlor|Ar Argon|K Kalium|Ca Calcium|Sc Scandium|Ti Titan|V Vanadium|Cr Chrom|Mn Mangan|Fe Eisen|Co Cobalt|Ni Nickel|Cu Kupfer|Zn Zink|Ga Gallium|Ge Germanium|As Arsen|Se Selen|Br Brom|Kr Krypton'.split('|').map(x=>x.split(' '));
-const ORD=['1s','2s','2p','3s','3p','4s','3d','4p'],KK={s:1,p:3,d:5};
-const CORE=[[18,'Ar',5],[10,'Ne',3],[2,'He',1]];
-function conf(Z){let e=Z;const c={};for(const s of ORD){c[s]=Math.min(e,2*KK[s[1]]);e-=c[s]}
- if(Z===24){c['4s']=1;c['3d']=5}if(Z===29){c['4s']=1;c['3d']=10}return c}
+const ORD=['1s','2s','2p','3s','3p','4s','3d','4p'],KK={s:1,p:3,d:5},CORE=[[18,'Ar',5],[10,'Ne',3],[2,'He',1]];let NOP=false;
+function conf(Z){let e=Z;const c={};for(const s of ORD){c[s]=Math.min(e,2*KK[s[1]]);e-=c[s]}if(Z===24){c['4s']=1;c['3d']=5}if(Z===29){c['4s']=1;c['3d']=10}return c}
 const fmt=(c,list)=>list.filter(s=>c[s]).map(s=>`${s}<sup>${c[s]}</sup>`).join(' ');
-let NOP=false,SEL=null;
-const confX=Z=>{if(!NOP)return conf(Z);const c={};for(const s of ORD)c[s]=0;c['1s']=Z;return c};
-const half=v=>v>0?'+½':'−½';
-function elist(c){const L=[];for(const s of ORD){const k=KK[s[1]],l='spd'.indexOf(s[1]),n=+s[0],cs=c[s];if(!cs)continue;
- if(NOP){for(let e=0;e<cs;e++)L.push({s,i:0,n,l,m:0,sp:e%2?-1:1});continue}
- for(let i=0;i<k;i++){if(i<Math.min(cs,k))L.push({s,i,n,l,m:i-l,sp:1});if(i<cs-k)L.push({s,i,n,l,m:i-l,sp:-1})}}return L}
-function qzShow(c){const P=$('qzp');if(!SEL||!c[SEL.s]){P.innerHTML='<p class="hint2">Tippe auf ein besetztes Kästchen im Schema, um die vier Quantenzahlen seiner Elektronen zu sehen.</p>';return}
- const E=elist(c).filter(e=>e.s===SEL.s&&e.i===SEL.i);
- P.innerHTML=`<strong>Kästchen ${SEL.s}${E.length?`, m = ${E[0].m}`:''}</strong><table><thead><tr><th>Elektron</th><th class="n">n</th><th class="n">l</th><th class="n">m</th><th class="n">s</th></tr></thead><tbody>${E.map(e=>`<tr><td>${e.sp>0?'↑':'↓'}</td><td class="n">${e.n}</td><td class="n">${e.l}</td><td class="n">${e.m}</td><td class="n">${half(e.sp)}</td></tr>`).join('')}</tbody></table><p class="small">${NOP?(E.length>2?`${E.length} Elektronen mit fast gleichen Quantenzahlen – in Wirklichkeit unmöglich: Je zwei stimmen in allen vier überein.`:''):E.length===2?'Beide Elektronen haben dasselbe n, l und m – sie unterscheiden sich nur im Spin s. Ein drittes Elektron hätte keinen freien Zustand mehr (Pauli).':'Ein einzelnes Elektron. Ein zweites hätte hier nur noch den entgegengesetzten Spin frei.'}</p>`}
-function qzAll(c){const E=elist(c),seen={};
- const note=NOP?`<caption class="qcap"><strong>Gedankenexperiment „Ohne Pauli-Prinzip“ ist eingeschaltet.</strong> So sähe die Liste aus, wenn alle Elektronen ins 1s-Orbital fallen dürften. Ab Elektron 3 wiederholen sich die vier Quantenzahlen – genau das verbietet das Pauli-Prinzip, deshalb sind diese Zeilen rot. Schalte das Gedankenexperiment aus, um die echte Besetzung zu sehen.</caption>`:`<caption class="qcap">Echte Besetzung: Jede Zeile hat einen anderen Satz aus n, l, m und s – kein Satz kommt doppelt vor.</caption>`;
- $('qall').innerHTML=note+'<thead><tr><th class="n">Nr.</th><th>Orbital</th><th class="n">n</th><th class="n">l</th><th class="n">m</th><th class="n">s</th><th>Hinweis</th></tr></thead><tbody>'+E.map((e,j)=>{const key=[e.n,e.l,e.m,e.sp].join();const d=seen[key];if(!d)seen[key]=j+1;return`<tr class="${d?'dup':''}"><td class="n">${j+1}</td><td>${e.s}</td><td class="n">${e.n}</td><td class="n">${e.l}</td><td class="n">${e.m}</td><td class="n">${half(e.sp)}</td><td>${d?`verboten: gleich wie Nr. ${d}`:''}</td></tr>`}).join('')+'</tbody>'}
-function cfg(Z){
- const c=confX(Z),p=Z>1?confX(Z-1):{},[sym,nm]=EL[Z-1];
+let SEL=null;
+function qzShow(c){const P=$('qzp');if(!SEL||!c[SEL.s]){P.innerHTML='';return}const {s,i}=SEL,k=KK[s[1]],l='spd'.indexOf(s[1]),n=+s[0],E2=[];if(i<Math.min(c[s],k))E2.push(1);if(i<c[s]-k)E2.push(-1);
+ P.innerHTML=`Kästchen ${s}, m = ${i-l}<table><thead><tr><th></th><th>n</th><th>l</th><th>m</th><th>s</th></tr></thead><tbody>${E2.map(sp=>`<tr><td>${sp>0?'↑':'↓'}</td><td>${n}</td><td>${l}</td><td>${i-l}</td><td>${sp>0?'+½':'−½'}</td></tr>`).join('')}</tbody></table>${E2.length===2?'Nur der Spin ist verschieden – mehr passen nicht hinein.':''}`}
+function cfg(Z){const c=conf(Z),p=Z>1?conf(Z-1):{},[sym,nm]=EL[Z-1];
  $('ez').textContent=Z;$('es').textContent=sym;$('en').textContent=nm;$('zr').value=Z;
- $('c1').innerHTML=fmt(c,ORD);
- const core=NOP?null:CORE.find(x=>x[0]<Z);$('c2').innerHTML=core?`[${core[1]}] `+fmt(c,ORD.slice(core[2])):fmt(c,ORD);
- let un=0;for(const s of ORD){const k=KK[s[1]];un+=c[s]<=k?c[s]:2*k-c[s]}$('c3').textContent=NOP?'–':un;
- const mxN=Math.max(...ORD.filter(s=>c[s]).map(s=>+s[0]));$('c4t').textContent=`Äußerste Schale (n = ${mxN})`;
- $('c4').textContent=ORD.filter(s=>+s[0]===mxN).reduce((a,s)=>a+c[s],0)+' Elektronen';
- let x='';
- if(NOP)x=`Ohne Pauli-Prinzip säßen alle ${Z} Elektronen im 1s-Orbital. Jedes Atom wäre eine kleine, dichte Kugel ohne Schalen und Valenzelektronen – die Elemente unterschieden sich chemisch kaum, ein Periodensystem gäbe es nicht. In der Liste unten siehst du die verbotenen doppelten Quantenzahlen.`;
- else if(Z===24)x='Ausnahme: Statt 4s² 3d⁴ wird 4s¹ 3d⁵ gebildet. Eine halb besetzte d-Unterschale (fünf parallele Spins) ist besonders stabil.';
- else if(Z===29)x='Ausnahme: Statt 4s² 3d⁹ wird 4s¹ 3d¹⁰ gebildet. Eine voll besetzte d-Unterschale ist besonders stabil.';
- else if(Z>=21&&Z<=30)x='Übergangsmetall: 3d wird nach 4s gefüllt. Bei der Ionenbildung werden trotzdem zuerst die 4s-Elektronen abgegeben (z. B. Fe²⁺: [Ar] 3d⁶).';
- else if([2,10,18,36].includes(Z))x='Edelgas: Alle Unterschalen sind voll besetzt – die besonders stabile Edelgaskonfiguration.';
- else if(Z===8)x='Hundsche Regel in Aktion: Das vierte 2p-Elektron muss sich paaren, zwei 2p-Elektronen bleiben ungepaart.';
- $('exc').textContent=x;
+ $('c1').innerHTML=fmt(c,ORD);const core=CORE.find(x=>x[0]<Z);$('c2').innerHTML=core?`kurz: [${core[1]}] `+fmt(c,ORD.slice(core[2])):'';
+ $('exc').textContent=Z===24?'Ausnahme: 4s¹ 3d⁵ – eine halb volle d-Unterschale ist besonders stabil.':Z===29?'Ausnahme: 4s¹ 3d¹⁰ – eine volle d-Unterschale ist besonders stabil.':[2,10,18,36].includes(Z)?'Edelgas: alle Unterschalen voll.':Z===7?'Hundsche Regel: Erst einzeln besetzen, dann paaren.':'';
  if(SEL&&!c[SEL.s])SEL=null;
- $('diag').innerHTML='<div class="axis" style="grid-row:1/9;grid-column:1"><span>Energie</span></div>'+ORD.map((s,idx)=>{
-  const k=KK[s[1]],L='spd'.indexOf(s[1]),q=p[s]||0;let bx='';
-  if(NOP&&s==='1s'){bx=`<button class="bx wide${SEL&&SEL.s==='1s'?' sel':''}" data-s="1s" data-i="0" aria-label="1s: ${Z} Elektronen">${Z>2?`${Z} e⁻`:Z===2?'↑↓':'↑'}</button>`}
-  else for(let i=0;i<k;i++){const u=i<Math.min(c[s],k),d=i<c[s]-k;
-   bx+=`<button class="bx${SEL&&SEL.s===s&&SEL.i===i?' sel':''}" data-s="${s}" data-i="${i}" aria-label="${s}, m = ${i-L}: ${(u?1:0)+(d?1:0)} Elektronen">${u?`<i class="${i<Math.min(q,k)?'':'new'}">↑</i>`:''}${d?`<i class="${i<q-k?'':'new'}">↓</i>`:''}</button>`}
-  return`<div class="row${c[s]?'':' empty'}" style="grid-row:${8-idx};grid-column:${L+2}"><button class="lb" data-s="${s}" aria-label="${s}-Orbital im 3D-Modell zeigen">${s}</button>${bx}</div>`}).join('');
- qzShow(c);qzAll(c);
- if(typeof atomSoon==='function')atomSoon(Z,c);
-}
-$('diag').addEventListener('click',e=>{const bx=e.target.closest('button.bx');if(bx){const Z=+$('zr').value,c=confX(Z);if(!c[bx.dataset.s])return;SEL={s:bx.dataset.s,i:+bx.dataset.i};cfg(Z);return}
- const b=e.target.closest('.lb');if(!b)return;const s=b.dataset.s;setOrb(s,s[1]==='p'?2:0);$('modell').scrollIntoView({behavior:RM?'auto':'smooth'})});
-$('noP').addEventListener('change',e=>{NOP=e.target.checked;SEL=null;cfg(+$('zr').value)});
+ $('diag').innerHTML=ORD.map((s,idx)=>{const k=KK[s[1]],L='spd'.indexOf(s[1]),q=p[s]||0;let bx='';
+  for(let i=0;i<k;i++){const u=i<Math.min(c[s],k),d=i<c[s]-k;bx+=`<button class="bx${SEL&&SEL.s===s&&SEL.i===i?' sel':''}" data-s="${s}" data-i="${i}" aria-label="${s}, m = ${i-L}: ${(u?1:0)+(d?1:0)} Elektronen">${u?`<i class="${i<Math.min(q,k)?'':'new'}">↑</i>`:''}${d?`<i class="${i<q-k?'':'new'}">↓</i>`:''}</button>`}
+  return`<div class="row${c[s]?'':' empty'}" style="grid-row:${8-idx};grid-column:${L+1}"><button class="lb" data-s="${s}" aria-label="${s}-Orbital oben im Modell zeigen">${s}</button>${bx}</div>`}).join('');
+ qzShow(c);atomSoon(Z,c)}
+$('diag').addEventListener('click',e=>{const bx=e.target.closest('.bx');if(bx){const Z=+$('zr').value;if(!conf(Z)[bx.dataset.s])return;SEL={s:bx.dataset.s,i:+bx.dataset.i};cfg(Z);return}
+ const b=e.target.closest('.lb');if(!b)return;FS.o=b.dataset.s;FS.i=FS.o[1]==='p'?2:0;upFree();$('frei').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})});
 $('zr').addEventListener('input',e=>cfg(+e.target.value));
 $('mi').addEventListener('click',()=>cfg(Math.max(1,+$('zr').value-1)));
 $('pl').addEventListener('click',()=>cfg(Math.min(36,+$('zr').value+1)));
 
-// ---------- Energie ----------
-const RY=13.606,A0=52.92;
-const nf=(v,d=1)=>v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
-const fE=v=>Math.abs(v)>=1000?nf(v/1000,1)+' keV':nf(v,Math.abs(v)<10?2:1)+' eV';
-const ZS=[[1,'H'],[2,'He⁺'],[3,'Li²⁺'],[79,'Au⁷⁸⁺']];
-let EZ=1;
-const es=$('esvg'),er=$('er');
-function drawE(){const W=es.clientWidth,H=es.clientHeight;if(!W||!H)return;
- const k=er.value/100,Z=EZ,u=RY*Z*Z,pl=W<520?46:58,pr=10,pt=10,pb=34,x0=0,x1=4,y0=-2.3,y1=2.1;
- const X=x=>pl+(x-x0)/(x1-x0)*(W-pl-pr),Y=e=>pt+(y1-e)/(y1-y0)*(H-pt-pb);
- const path=f=>{let d='';for(let x=.06;x<=4.0001;x+=.02){const y=Math.max(y0-1,Math.min(y1+1,f(x)));d+=(d?'L':'M')+X(x).toFixed(1)+','+Y(y).toFixed(1)}return d};
- let s=`<defs><clipPath id="ecl"><rect x="${pl}" y="${pt}" width="${W-pl-pr}" height="${H-pt-pb}"/></clipPath></defs>`;
- for(const g of [-2,-1,0,1,2]){s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(g)}" y2="${Y(g)}" style="stroke:var(--line);stroke-width:${g?1:1.5}"/><text x="${pl-6}" y="${Y(g)+4}" text-anchor="end">${g?nf(g*u/(Z>9?1000:1),1):'0'}</text>`}
- for(const t of [1,2,3,4])s+=`<text x="${X(t)}" y="${H-pb+18}" text-anchor="middle">${nf(t*A0/Z,Z>9?2:0)}</text>`;
- s+=`<text x="${pl}" y="${H-2}" text-anchor="start">r in pm</text><text x="${pl-6}" y="${pt-0}" text-anchor="end" dy="-2">${Z>9?'keV':'eV'}</text>`;
- s+=`<g clip-path="url(#ecl)"><path d="${path(x=>1/(x*x))}" style="fill:none;stroke:var(--kin);stroke-width:2.5"/><path d="${path(x=>-2/x)}" style="fill:none;stroke:var(--pot);stroke-width:2.5"/><path d="${path(x=>1/(x*x)-2/x)}" style="fill:none;stroke:var(--ink);stroke-width:3"/></g>`;
- s+=`<circle cx="${X(1)}" cy="${Y(-1)}" r="4" style="fill:none;stroke:var(--ink);stroke-width:1.5"/><text x="${X(1)}" y="${Y(-1)+22}" text-anchor="middle" style="fill:var(--ink)">Minimum</text>`;
- s+=`<line x1="${X(k)}" x2="${X(k)}" y1="${pt}" y2="${H-pb}" style="stroke:var(--acc);stroke-width:1.5;stroke-dasharray:4 4"/>`;
- for(const [v,c] of [[1/(k*k),'--kin'],[-2/k,'--pot'],[1/(k*k)-2/k,'--ink']])if(v>=y0&&v<=y1)s+=`<circle cx="${X(k)}" cy="${Y(v)}" r="5.5" style="fill:var(${c});stroke:var(--bg);stroke-width:2"/>`;
- es.innerHTML=s}
-function upE(){const k=er.value/100,Z=EZ,u=RY*Z*Z,ek=u/(k*k),ep=-2*u/k,e=ek+ep,m=Math.max(ek,-ep);
- $('erv').textContent=`${nf(k*A0/Z,Z>9?2:1)} pm`;
- $('zch').innerHTML=ZS.map(([z,n])=>`<button data-z="${z}" aria-pressed="${z===Z}">${n} (Z = ${z})</button>`).join('');
- $('ebars').innerHTML=[['E<sub>kin</sub>',ek,'--kin'],['E<sub>pot</sub>',ep,'--pot'],['E gesamt',e,'--ink']].map(([n,v,c])=>`<div class="br"><span>${n}</span><span class="tr"><i style="--c:var(${c});width:${(Math.abs(v)/m*100).toFixed(1)}%"></i></span><span class="v">${v>0?'+':''}${fE(v)}</span></div>`).join('');
- $('estat').innerHTML=Math.abs(k-1)<.04?'<strong>Geschafft – das Minimum!</strong> Hier ist die Gesamtenergie am kleinsten. So groß ist das 1s-Orbital wirklich.':k<1?'<strong>Zu eng:</strong> Die Bewegungsenergie (orange) ist größer als der Gewinn durch die Anziehung (blau). Mach die Wolke größer.':'<strong>Zu weit:</strong> Die Anziehung des Kerns wird kaum genutzt. Mach die Wolke kleiner.';
- const v=Z/137,g=1/Math.sqrt(1-v*v);
- $('ezd').innerHTML=`<dt>Radius im Minimum</dt><dd>${nf(A0/Z,Z>9?2:1)} pm</dd><dt>Energie im Minimum</dt><dd>${fE(-u)}</dd><dt>Ionisierungsenergie</dt><dd>${fE(u)}</dd><dt>Geschwindigkeit (1s)</dt><dd>${nf(v*100,v<.1?1:0)} % von c</dd>`;
- $('ezn').innerHTML=Z===79?'Bei Z = 79 ist das 1s-Elektron mit rund 58 % der Lichtgeschwindigkeit unterwegs (γ ≈ '+nf(g,2)+'). Hier stimmt die nichtrelativistische Rechnung nicht mehr – siehe <a href="#gold">Fallbeispiel Gold</a>.':'';
- { const y0=228,yt=34,Ys=E=>yt+(-E/u)*(y0-yt);let L=`<defs><marker id="lah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--acc)"/></marker></defs><line x1="78" x2="222" y1="${Ys(0)}" y2="${Ys(0)}" style="stroke:var(--mute);stroke-width:1.5;stroke-dasharray:5 4"/><text x="228" y="${Ys(0)+5}" class="m">0 eV: frei</text>`;
-  for(let q=8;q>=1;q--){const E=-u/q/q,y=Ys(E);L+=`<line x1="78" x2="222" y1="${y}" y2="${y}" style="stroke:var(--ink);stroke-width:${q<=3?2.5:1};opacity:${q<=3?1:.45}"/>`;if(q<=3)L+=`<text x="70" y="${y+5}" text-anchor="end">n = ${q} (${'KLM'[q-1]})</text><text x="228" y="${y+5}">${fE(E)}</text>`}
-  L+=`<line x1="330" x2="330" y1="${Ys(-u)-4}" y2="${Ys(0)+8}" style="stroke:var(--acc);stroke-width:2" marker-end="url(#lah)"/><text x="352" y="${(Ys(-u)+Ys(0))/2}" text-anchor="middle" class="a" transform="rotate(-90 352 ${(Ys(-u)+Ys(0))/2})">Ionisierung: ${fE(u)}</text>`;
-  $('eladder').innerHTML=L}
- drawE()}
-er.addEventListener('input',upE);
-$('zch').addEventListener('click',e=>{const b=e.target.closest('button');if(b){EZ=+b.dataset.z;upE()}});
-new ResizeObserver(drawE).observe(es);
-
-// ---------- Gold ----------
-function cmf(l){const g=(x,m,s1,s2)=>{const t=(x-m)/(x<m?s1:s2);return Math.exp(-.5*t*t)};return[1.056*g(l,599.8,37.9,31)+.362*g(l,442,16,26.7)-.065*g(l,501.1,20.4,26.2),.821*g(l,568.8,46.9,40.5)+.286*g(l,530.9,16.3,31.1),1.217*g(l,437,11.8,36)+.681*g(l,459,26,13.8)]}
-function metal(le){let X=0,Y=0,Zc=0,Xw=0,Yw=0,Zw=0;for(let l=380;l<=780;l+=5){const c=cmf(l),r=.3+.62/(1+Math.exp(-(l-le)/14));X+=c[0]*r;Y+=c[1]*r;Zc+=c[2]*r;Xw+=c[0];Yw+=c[1];Zw+=c[2]}
- const Mx=(x,y,z)=>[3.2406*x-1.5372*y-.4986*z,-.9689*x+1.8758*y+.0415*z,.0557*x-.204*y+1.057*z],a=Mx(X/Yw,Y/Yw,Zc/Yw),w=Mx(Xw/Yw,1,Zw/Yw);return a.map((v,i)=>Math.max(0,v/w[i]*.82))}
-const hex=(c,f=1,wm=0)=>'#'+c.map(v=>{v=Math.min(1,v*f);v=v+(1-v)*wm;const s=v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055;return Math.round(255*Math.min(1,s)).toString(16).padStart(2,'0')}).join('');
-function lvl(t){const k=45,AG=3.8,gap=3.7-1.3*t,ydA=240-.45*t*k;
- const col=(cx,title,dl,sl,yd,g)=>{const ys=yd-g*k,lam=1239.84/g;let s=`<text x="${cx}" y="22" text-anchor="middle" class="tt">${title}</text>`;
-  for(let i=0;i<5;i++)s+=`<rect x="${cx-55+i*22}" y="${yd-11}" width="22" height="22" class="bxs"/><text x="${cx-44+i*22}" y="${yd+4.5}" text-anchor="middle" class="ar">↑↓</text>`;
-  s+=`<text x="${cx-62}" y="${yd+5}" text-anchor="end" class="ol">${dl}</text><rect x="${cx-11}" y="${ys-11}" width="22" height="22" class="bxs"/><text x="${cx}" y="${ys+4.5}" text-anchor="middle" class="ar">↑</text><text x="${cx-18}" y="${ys+5}" text-anchor="end" class="ol">${sl}</text>`;
-  const ax=cx+30,my=(yd+ys)/2;
-  s+=`<line x1="${ax}" y1="${yd-13}" x2="${ax}" y2="${ys+16}" class="gl" marker-end="url(#ah)"/><text x="${ax+8}" y="${my-2}" class="gv">${nf(g,1)} eV</text><text x="${ax+8}" y="${my+15}" class="gs">≙ ${Math.round(lam)} nm</text>`;
-  return s};
- return`<defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--acc)"/></marker><marker id="ah2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mute)"/></marker></defs>
- <line x1="8" y1="262" x2="8" y2="44" class="ax" marker-end="url(#ah2)"/><text x="16" y="50" class="gs">E</text>`+col(92,'Silber (Ag)','4d','5s',240,AG)+col(262,'Gold (Au)','5d','6s',ydA,gap)+`<text x="190" y="284" text-anchor="middle" class="ft">schematisch, nicht maßstäblich</text>`}
-function upAu(){const t=$('rel').value/100,gap=3.7-1.3*t,le=1239.84/gap,c=metal(le);
- [['f0',.5,0],['f1',1,0],['f2',1,.35],['f3',.55,0],['t0',1,.3],['t1',1.05,.12],['t2',.8,0]].forEach(([id,f,w])=>$(id).setAttribute('stop-color',hex(c,f,w)));
- $('auc').textContent=t<.05?'Gold ohne Relativität: silbern':t>.95?'Gold mit Relativität: gelb':'Gold, Relativität teilweise';
- const p=Math.max(0,Math.min(100,(le-380)/370*100));$('sabs').style.width=p+'%';$('sedge').style.left=p+'%';$('sedge').style.display=le<380?'none':'';
- $('aust').innerHTML=le<380?`Absorptionskante bei ${Math.round(le)} nm – im UV. Alle sichtbaren Farben werden reflektiert: Das Metall wirkt silbern.`:`Absorptionskante bei ${Math.round(le)} nm: ${le<430?'Violett wird':'Violett und Blau werden'} geschluckt, der Rest reflektiert – das Metall wirkt ${le<430?'leicht gelblich':'goldgelb'}.`;
- $('lvl').innerHTML=lvl(t)}
-$('rel').addEventListener('input',upAu);
-$('vrows').innerHTML=[[1,'H'],[6,'C'],[26,'Fe'],[47,'Ag'],[79,'Au'],[80,'Hg'],[82,'Pb'],[92,'U']].map(([z,n])=>{const v=z/137,sh=(1-Math.sqrt(1-v*v))*100;
- return`<div class="vr${z===79?' hi':''}"><span>${n} <small>(${z})</small></span><span class="tr"><i style="--c:${z===79?'var(--acc)':'var(--pot)'};width:${(v*100).toFixed(1)}%"></i></span><span class="v">${nf(v*100,v<.1?1:0)} % c · ${sh<.05?'±0':'−'+nf(sh,sh<1?1:0)} %</span></div>`}).join('')+'<p class="small" style="margin:6px 0 16px">Balken: Geschwindigkeit des 1s-Elektrons in % der Lichtgeschwindigkeit; rechts daneben die Schrumpfung des 1s-Radius.</p>';
-$('go4s').addEventListener('click',()=>{setOrb('4s',0);$('modell').scrollIntoView({behavior:RM?'auto':'smooth'})});
-upE();upAu();
-// ---------- Dichte & Wahrscheinlichkeit ----------
-const K10=(10/A0)**3*100,A3=(A0/1000)**3;
-const sig=v=>v===0?'0':v.toLocaleString('de-DE',{maximumSignificantDigits:2});
-const nice=m=>{const e=10**Math.floor(Math.log10(m)),f=m/e;return(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e};
-const tk=(a,b,st)=>{const r=[];for(let t=Math.ceil(a/st-1e-9)*st;t<=b+1e-9;t+=st)r.push(Math.abs(t)<st*1e-6?0:t);return r};
-function plot(el,o){const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;const pl=50,pr=12,pt=26,pb=38;
- const X=x=>pl+(x-o.x0)/(o.x1-o.x0)*(W-pl-pr),Y=y=>pt+(o.y1-y)/(o.y1-o.y0)*(H-pt-pb);
- let s='';for(const t of o.yt)s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}" style="stroke:var(--line);stroke-width:${t?1:1.5}"/><text x="${pl-6}" y="${Y(t)+4}" text-anchor="end">${o.fy(t)}</text>`;
- for(const t of o.xt)s+=`<text x="${X(t)}" y="${H-pb+18}" text-anchor="middle">${o.fx(t)}</text>`;
- s+=o.body(X,Y,W,H,pl,pr,pt,pb)+`<text x="${W-pr}" y="${H-2}" text-anchor="end">${o.xl}</text><text x="2" y="12">${o.yl}</text>`;
- el.innerHTML=s}
-function drawD(){if(!F)return;const {psi,rf,l,b,N2,ang,dir,Vc,Pc}=F,n=+sub[0],I=isoAt(F,PCT),yc=I.c*I.c*N2*K10;
- // Graph 1: Dichte entlang einer Linie durch den Kern
- const P1=[];let dm=0;for(let j=0;j<=300;j++){const t=-b+2*b*j/300,v=psi(t*dir[0],t*dir[1],t*dir[2]),d=v*v*N2*K10;P1.push([t*A0,d,v]);if(d>dm)dm=d}
- const zf=$('dz').checked?10:1,y1=Math.max(dm/zf,yc)*1.08,s1=nice(y1/4),xs1=nice(b*A0/2.2);
- plot($('dg1'),{x0:-b*A0,x1:b*A0,y0:0,y1:Math.ceil(y1/s1)*s1,yt:tk(0,y1,s1),xt:tk(-b*A0,b*A0,xs1),fx:t=>nf(t,0),fy:sig,xl:'Ort in pm',yl:'% pro (10 pm)³',
-  body:(X,Y,W)=>{let fp='',fn='',ln='';for(const [x,d,v] of P1){fp+=`${fp?'L':'M'}${X(x).toFixed(1)},${Y(v>0?d:0).toFixed(1)}`;fn+=`${fn?'L':'M'}${X(x).toFixed(1)},${Y(v<0?d:0).toFixed(1)}`;ln+=`${ln?'L':'M'}${X(x).toFixed(1)},${Y(d).toFixed(1)}`}
-   return`<clipPath id="dclip"><rect x="${X(-b*A0)}" y="${Y(Math.ceil(y1/s1)*s1)}" width="${X(b*A0)-X(-b*A0)}" height="${Y(0)-Y(Math.ceil(y1/s1)*s1)+1}"/></clipPath><g clip-path="url(#dclip)"><path d="${fp}Z" style="fill:var(--pos);opacity:.35"/><path d="${fn}Z" style="fill:var(--neg);opacity:.35"/><path d="${ln}" style="fill:none;stroke:var(--ink);stroke-width:2"/></g><line x1="${X(-b*A0)}" x2="${X(b*A0)}" y1="${Y(yc)}" y2="${Y(yc)}" style="stroke:var(--acc);stroke-width:1.5;stroke-dasharray:5 4"/><text class="k" x="${W-12}" y="${Y(yc)-6}" text-anchor="end" style="fill:var(--acc)">Grenzfläche ${PCT} %</text>`}});
- const ax=dir.findIndex(c=>Math.abs(c)>.999);
- $('d1t').innerHTML=`Linie durch den Kern ${l===0?'(bei s-Orbitalen ist jede Richtung gleich)':ax>=0?`entlang der ${'xyz'[ax]}-Achse`:'in Richtung des größten Lappens'}. Die Höhe gibt an, mit welcher Wahrscheinlichkeit das Elektron in einem kleinen Würfel mit 10 pm Kante an dieser Stelle steckt. Höchstwert: ${sig(dm)} %. Wo die Kurve die gestrichelte Linie schneidet, liegt die Oberfläche. Farbe: Vorzeichen von ψ.`;
- // Graph 2: radiale Verteilung mit Grenzradius: Fläche von 0 bis rP = PCT %
- const P2=[];let pm=0,rm=0;for(let j=0;j<=300;j++){const r=b*j/300,v=rf(r),p=r**(2*l+2)*v*v*ang*N2*100/A0;P2.push([r*A0,p]);if(p>pm){pm=p;rm=r*A0}}
- let cu=0,rP=5*b,r50=0;const C2=[[0,0]];{const dr=b/3000;let nx=1;for(let r=dr/2;r<5*b;r+=dr){const v=rf(r);cu+=r**(2*l+2)*v*v*ang*N2*dr;if(!r50&&cu>=.5)r50=r;if(rP===5*b&&cu>=PCT/100)rP=r;if(nx<=300&&r+dr/2>=nx*b/300){C2.push([nx*b/300*A0,cu*100]);nx++}if(nx>300&&rP<5*b&&r50)break}}
- const rPpm=rP*A0,rPin=rP<=b;
- const s2=nice(pm*1.1/4),xs2=nice(b*A0/4.4),rmean=(3*n*n-l*(l+1))/2*A0;
- plot($('dg2'),{x0:0,x1:b*A0,y0:0,y1:Math.ceil(pm*1.1/s2)*s2,yt:tk(0,pm*1.1,s2),xt:tk(0,b*A0,xs2),fx:t=>nf(t,0),fy:sig,xl:'Abstand vom Kern in pm',yl:'% pro pm',
-  body:(X,Y,W)=>{let ln='',ar='';for(const [x,p] of P2){ln+=`${ln?'L':'M'}${X(x).toFixed(1)},${Y(p).toFixed(1)}`;if(x<=rPpm)ar+=`${ar?'L':'M'}${X(x).toFixed(1)},${Y(p).toFixed(1)}`}
-   const xc=Math.min(rPpm,b*A0),pc=(()=>{const v=rf(Math.min(rP,b));return Math.min(rP,b)**(2*l+2)*v*v*ang*N2*100/A0})();ar+=`L${X(xc).toFixed(1)},${Y(pc).toFixed(1)}L${X(xc).toFixed(1)},${Y(0)}L${X(0)},${Y(0)}Z`;
-   const xr=X(rm),right=xr<X(b*A0*.7),xg=X(xc);
-   return`<path d="${ln}L${X(b*A0)},${Y(0)}L${X(0)},${Y(0)}Z" style="fill:var(--pot);opacity:.12"/><path d="${ar}" style="fill:var(--pot);opacity:.42"/><path d="${ln}" style="fill:none;stroke:var(--pot);stroke-width:2.5"/>`+
-    `<line x1="${xr}" x2="${xr}" y1="${Y(0)}" y2="${Y(pm)}" style="stroke:var(--ink);stroke-width:1;stroke-dasharray:4 4"/><text class="k" x="${xr+(right?7:-7)}" y="${Y(pm)+4}" text-anchor="${right?'start':'end'}">${nf(rm,0)} pm</text>`+
-    (rPin?`<line x1="${xg}" x2="${xg}" y1="${Y(0)}" y2="${Y(pm*1.05)}" style="stroke:var(--acc);stroke-width:2"/>`:'')+`<text class="k" x="${W-12}" y="12" text-anchor="end" style="fill:var(--acc)">Grenzwert ${PCT} %: ${nf(rPpm,0)} pm${rPin?'':' →'}</text>`}});
- $('d2t').innerHTML=`Wahrscheinlichkeit pro 1 pm Abstand vom Kern, über alle Richtungen zusammengezählt; die Fläche unter der ganzen Kurve ist 100 %. <strong>Grenzwert:</strong> Die dunkle Fläche von 0 bis <strong>${nf(rPpm,0)} pm</strong> umfasst genau ${PCT} % – eine Kugel mit diesem Radius enthält das Elektron mit ${PCT} % Wahrscheinlichkeit. Wahrscheinlichster Abstand: ${nf(rm,0)} pm${n===1?' (der Bohr-Radius a₀)':''}, mittlerer Abstand: ${nf(rmean,0)} pm.${n-l-1?` Die ${n-l-1===1?'Nullstelle ist die kugelförmige Knotenfläche':'Nullstellen sind die kugelförmigen Knotenflächen'}.`:''}`;
- // Graph 4: Integral der radialen Verteilung F(r) = ∫0^r P dr
- const Cend=C2[C2.length-1][1];
- plot($('dg4'),{x0:0,x1:b*A0,y0:0,y1:100,yt:[0,25,50,75,100],xt:tk(0,b*A0,xs2),fx:t=>nf(t,0),fy:t=>t+' %',xl:'Radius r der Kugel in pm',yl:'innerhalb der Kugel',
-  body:(X,Y,W)=>{let ln='';for(const [x,c] of C2)ln+=`${ln?'L':'M'}${X(x).toFixed(1)},${Y(c).toFixed(1)}`;
-   const xg=X(Math.min(rPpm,b*A0)),yp=Y(PCT);
-   return`<path d="${ln}L${X(b*A0)},${Y(0)}L${X(0)},${Y(0)}Z" style="fill:var(--pot);opacity:.12"/><line x1="${X(0)}" x2="${X(b*A0)}" y1="${Y(100)}" y2="${Y(100)}" style="stroke:var(--mute);stroke-width:1;stroke-dasharray:2 4"/><path d="${ln}" style="fill:none;stroke:var(--pot);stroke-width:2.5"/>`+
-    `<line x1="${X(0)}" x2="${xg}" y1="${yp}" y2="${yp}" style="stroke:var(--acc);stroke-width:1.5;stroke-dasharray:5 4"/>`+
-    (rPin?`<line x1="${xg}" x2="${xg}" y1="${Y(0)}" y2="${yp}" style="stroke:var(--acc);stroke-width:1.5;stroke-dasharray:5 4"/><circle cx="${xg}" cy="${yp}" r="5" style="fill:var(--acc);stroke:var(--bg);stroke-width:2"/>`:'')+
-    `<text class="k" x="${W-12}" y="12" text-anchor="end" style="fill:var(--acc)">${PCT} % bei r = ${nf(rPpm,0)} pm${rPin?'':' →'}</text>`}});
- $('d4t').innerHTML=`Die Kurve zählt die Fläche der radialen Verteilung von 0 bis r zusammen: F(r) = ∫₀<sup>r</sup> P(r′) dr′. Sie gibt an, mit welcher Wahrscheinlichkeit das Elektron <strong>innerhalb einer Kugel mit Radius r</strong> liegt. Wo P(r) groß ist, steigt F steil an; ${n-l-1?'an den Knotenflächen (P = 0) wird sie kurz flach. ':''}Die Hälfte (50 %) ist bei ${nf(r50*A0,0)} pm erreicht, ${PCT} % bei ${nf(rPpm,0)} pm. Die Kurve nähert sich 100 % nur an – erreicht sie aber nie.`;
- // Graph 3: Wahrscheinlichkeit gegen Volumen
- const xm=Vc[Vc.length-1]*A3,s3=nice(xm/4),Vp=I.k*F.h**3*A3;
- plot($('dg3'),{x0:0,x1:xm,y0:0,y1:100,yt:[0,25,50,75,100],xt:tk(0,xm,s3),fx:sig,fy:t=>t+' %',xl:'Volumen in nm³',yl:'eingeschlossen',
-  body:(X,Y)=>{let ln='';for(let j=0;j<Vc.length;j++)ln+=`${ln?'L':'M'}${X(Vc[j]*A3).toFixed(1)},${Y(Pc[j]*100).toFixed(1)}`;const xp=X(Vp),yp=Y(PCT);
-   return`<path d="${ln}" style="fill:none;stroke:var(--acc);stroke-width:2.5"/><line x1="${xp}" x2="${xp}" y1="${Y(0)}" y2="${yp}" style="stroke:var(--ink);stroke-width:1;stroke-dasharray:4 4"/><line x1="${X(0)}" x2="${xp}" y1="${yp}" y2="${yp}" style="stroke:var(--ink);stroke-width:1;stroke-dasharray:4 4"/><circle cx="${xp}" cy="${yp}" r="5" style="fill:var(--acc);stroke:var(--bg);stroke-width:2"/><text class="k" x="${xp+8}" y="${yp+18}">${sig(Vp)} nm³</text>`}});
- const Vpm=Vp*1e9,rs=Math.cbrt(3*Vpm/(4*Math.PI));
- $('dres').innerHTML=`<dt>Volumen innerhalb der Grenzfläche</dt><dd>${sig(Vp)} nm³ (wie eine Kugel mit ${nf(rs,0)} pm Radius)</dd><dt>Kugel mit ${PCT} % (Grenzradius)</dt><dd>${nf(rPpm,0)} pm, Volumen ${sig(4/3*Math.PI*(rPpm/1000)**3)} nm³${l===0&&n===1?' – beim 1s-Orbital ist die Grenzfläche genau diese Kugel':l===0?' – etwas größer als die Grenzfläche, weil die Kugel auch die dünnen Bereiche an den Knotenkugeln einschließt':' – größer als die Grenzfläche, weil eine Kugel auch Bereiche mit wenig Dichte einschließt'}</dd><dt>Wahrscheinlichkeit innen / außen</dt><dd>${PCT} % / ${100-PCT} %</dd><dt>Dichte auf der Grenzfläche</dt><dd>${sig(yc)} % pro (10 pm)³</dd><dt>Mittlere Dichte innerhalb</dt><dd>${sig(PCT/(Vpm/1000))} % pro (10 pm)³</dd>`}
-function upDens(){if(!F)return;drawPsi();$('dname').innerHTML=nameOf(sub,ANG[sub[1]][vi])+'-Orbital';drawD()}
-$('pct').addEventListener('input',e=>{PCT=+e.target.value;$('pctv').textContent=PCT+' %';$('pctl').textContent=PCT;upDens()});
-$('pct').addEventListener('change',()=>{if(srfOn&&R){if(!$('busy'))fig.insertAdjacentHTML('beforeend','<span class="busy" id="busy">Berechne …</span>');setTimeout(show,20)}});
-new ResizeObserver(()=>drawPsi()).observe($('wpsi'));
-for(const id of ['dg1','dg2','dg3','dg4'])new ResizeObserver(drawD).observe($(id));
-$('dz').addEventListener('change',drawD);
-// ---------- Wellen & Knoten ----------
-const WS=$('wstr'),DC=$('wdrum'),dctx=DC.getContext('2d');
-let wn=1,dmi=2,DU=null,DR=120,wvis=false;
-function J(m,x){let s=0,f=1;for(let k=1;k<=m;k++)f*=k;let t=(x/2)**m/f;for(let k=0;k<40;k++){s+=t;t*=-((x/2)**2)/((k+1)*(k+1+m))}return s}
-const MODES=[{l:'wie 1s',m:0,k:2.4048,z:[],t:'Keine Knotenlinie: Die ganze Fläche schwingt gleichzeitig. Nur der feste Rand ist ein Knoten.'},
- {l:'wie 2s',m:0,k:5.5201,z:[2.4048],t:'Ein Knotenkreis: Innen und außen schwingen gegeneinander. Im Atom wird daraus eine kugelförmige Knotenfläche.'},
- {l:'wie 2p',m:1,k:3.8317,z:[],t:'Eine Knotenlinie durch die Mitte: Die beiden Hälften schwingen gegeneinander. Im Atom wird daraus eine Knotenebene durch den Kern.'},
- {l:'wie 3p',m:1,k:7.0156,z:[3.8317],t:'Eine Knotenlinie durch die Mitte und ein Knotenkreis – wie beim 3p-Orbital: eine Ebene und eine Kugel.'},
- {l:'wie 3d',m:2,k:5.1356,z:[],t:'Zwei Knotenlinien durch die Mitte: vier Bereiche schwingen abwechselnd. Im Atom sind das die zwei Knotenebenen der d-Orbitale.'}];
-const oc=document.createElement('canvas');oc.width=oc.height=DR;const octx=oc.getContext('2d'),img=octx.createImageData(DR,DR);
-function prepDrum(){const M=MODES[dmi];DU=new Float32Array(DR*DR);let mx=0;
- for(let j=0;j<DR;j++)for(let i=0;i<DR;i++){const x=(i+.5)/DR*2-1,y=1-(j+.5)/DR*2,r=Math.hypot(x,y);let v=NaN;if(r<=1){v=J(M.m,M.k*r)*Math.cos(M.m*Math.atan2(y,x));mx=Math.max(mx,Math.abs(v))}DU[j*DR+i]=v}
- for(let q=0;q<DU.length;q++)DU[q]/=mx;
- $('wdch').innerHTML=MODES.map((o,i)=>`<button data-i="${i}" aria-pressed="${i===dmi}">${o.l}</button>`).join('');$('wdt').textContent=MODES[dmi].t}
-function drawDrum(t){const S=DC.clientWidth;if(!S)return;const d=Math.min(2,devicePixelRatio||1),px=Math.round(S*d);if(DC.width!==px){DC.width=DC.height=px}
- const amp=RM?1:Math.cos(t*2.4*(1+dmi*.25)),D=img.data;
- for(let q=0;q<DU.length;q++){const v=DU[q],o=q*4;if(v!==v){D[o+3]=0;continue}const a=v*amp,c=a>0?[240,122,69]:[71,166,209];D[o]=c[0];D[o+1]=c[1];D[o+2]=c[2];D[o+3]=Math.min(255,Math.abs(a)**.8*255)}
- octx.putImageData(img,0,0);dctx.setTransform(1,0,0,1,0,0);dctx.clearRect(0,0,px,px);
- const R=px/2-2*d,M=MODES[dmi];dctx.fillStyle='rgba(128,140,145,.16)';dctx.beginPath();dctx.arc(px/2,px/2,R,0,7);dctx.fill();
- dctx.imageSmoothingEnabled=true;dctx.drawImage(oc,px/2-R,px/2-R,2*R,2*R);
- dctx.strokeStyle='rgba(120,132,138,.95)';dctx.lineWidth=2*d;dctx.setLineDash([]);dctx.beginPath();dctx.arc(px/2,px/2,R,0,7);dctx.stroke();
- dctx.setLineDash([5*d,5*d]);dctx.lineWidth=1.5*d;
- for(const z of M.z){dctx.beginPath();dctx.arc(px/2,px/2,R*z/M.k,0,7);dctx.stroke()}
- for(let j=0;j<M.m;j++){const ph=(Math.PI/2+j*Math.PI)/M.m;dctx.beginPath();dctx.moveTo(px/2-R*Math.cos(ph),px/2+R*Math.sin(ph));dctx.lineTo(px/2+R*Math.cos(ph),px/2-R*Math.sin(ph));dctx.stroke()}
- dctx.setLineDash([])}
-function drawStr(t){const n=wn,amp=RM?1:Math.cos(t*2.2*n),x=u=>40+520*u;let fp='',fn='',ln='';
- for(let q=0;q<=240;q++){const u=q/240,sv=Math.sin(n*Math.PI*u)*amp,y=85-58*sv;fp+=`${fp?'L':'M'}${x(u).toFixed(1)},${(sv>0?y:85).toFixed(1)}`;fn+=`${fn?'L':'M'}${x(u).toFixed(1)},${(sv<0?y:85).toFixed(1)}`;ln+=`${ln?'L':'M'}${x(u).toFixed(1)},${y.toFixed(1)}`}
- let s=`<line x1="40" x2="560" y1="85" y2="85" style="stroke:var(--line);stroke-width:2;stroke-dasharray:6 6"/><path d="${fp}Z" style="fill:var(--pos);opacity:.35"/><path d="${fn}Z" style="fill:var(--neg);opacity:.35"/><path d="${ln}" style="fill:none;stroke:var(--ink);stroke-width:3.5"/>`;
- for(const xx of [40,560])s+=`<rect x="${xx-6}" y="55" width="12" height="60" rx="3" style="fill:var(--mute)"/>`;
- for(let j=1;j<n;j++)s+=`<circle cx="${x(j/n)}" cy="85" r="8" style="fill:var(--bg);stroke:var(--acc);stroke-width:3.5"/>`;
- WS.innerHTML=s}
-function setStr(n){wn=n;$('wsch').innerHTML=[1,2,3,4].map(k=>`<button data-n="${k}" aria-pressed="${k===wn}">${k-1} Knoten</button>`).join('');
- $('wst').innerHTML=n===1?'Grundschwingung: keine Knoten in der Mitte (die Enden sind fest). Längste Welle, tiefster Ton, niedrigste Energie.':`${n-1} Knoten (orange Kreise): Dort steht die Saite immer still. Die Welle ist ${n}-mal so kurz wie die Grundschwingung und schwingt ${n}-mal so schnell – mehr Knoten bedeuten mehr Energie.`;drawStr(0)}
-$('wsch').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setStr(+b.dataset.n)});
-$('wdch').addEventListener('click',e=>{const b=e.target.closest('button');if(b){dmi=+b.dataset.i;prepDrum();drawDrum(0)}});
-new ResizeObserver(()=>drawDrum(0)).observe(DC);
-new IntersectionObserver(es=>{wvis=es[0].isIntersecting}).observe($('wellen'));
-let wt0=performance.now();(function wl(){if(wvis&&!RM){const t=(performance.now()-wt0)/1000;drawStr(t);drawDrum(t)}requestAnimationFrame(wl)})();
-function drawPsi(){if(!F)return;const {psi,l,b,dir}=F,n=+sub[0],P=[];let mx=0;
- for(let j=0;j<=400;j++){const t=-b+2*b*j/400,v=psi(t*dir[0],t*dir[1],t*dir[2]);P.push([t*A0,v]);mx=Math.max(mx,Math.abs(v))}
- for(const p of P)p[1]/=mx;
- const nodes=[];for(let j=1;j<P.length;j++){const a=P[j-1],c=P[j];if(a[1]*c[1]<0){const x=a[0]+(c[0]-a[0])*a[1]/(a[1]-c[1]);if(Math.abs(x)>b*A0*.02)nodes.push(x)}}
- if(l>0)nodes.push(0);
- const xs=nice(b*A0/2.2);
- plot($('wpsi'),{x0:-b*A0,x1:b*A0,y0:-1.15,y1:1.15,yt:[-1,0,1],xt:tk(-b*A0,b*A0,xs),fx:t=>nf(t,0),fy:t=>t>0?'+':t<0?'−':'0',xl:'Ort in pm',yl:'ψ',
-  body:(X,Y)=>{let fp='',fn='',ln='';for(const [x,v] of P){fp+=`${fp?'L':'M'}${X(x).toFixed(1)},${Y(v>0?v:0).toFixed(1)}`;fn+=`${fn?'L':'M'}${X(x).toFixed(1)},${Y(v<0?v:0).toFixed(1)}`;ln+=`${ln?'L':'M'}${X(x).toFixed(1)},${Y(v).toFixed(1)}`}
-   return`<path d="${fp}Z" style="fill:var(--pos);opacity:.35"/><path d="${fn}Z" style="fill:var(--neg);opacity:.35"/><path d="${ln}" style="fill:none;stroke:var(--ink);stroke-width:2.5"/>`+nodes.map(x=>`<circle cx="${X(x)}" cy="${Y(0)}" r="6" style="fill:var(--bg);stroke:var(--acc);stroke-width:3"/>`).join('')}});
- const rn=n-l-1,ax=dir.findIndex(c=>Math.abs(c)>.999);
- $('wpt').innerHTML=`<strong>${nameOf(sub,ANG[sub[1]][vi])}</strong> (im 3D-Modell in Kapitel 5 gewählt), Linie durch den Kern ${l===0?'':ax>=0?`entlang der ${'xyz'[ax]}-Achse`:'durch den größten Lappen'}: ${nodes.length} Knotenpunkt${nodes.length===1?'':'e'}. Im Raum hat dieses Orbital n − 1 = ${n-1} Knotenfläche${n-1===1?'':'n'}: ${rn} Kugel${rn===1?'':'n'} und ${l} durch den Kern.${rn?' Jede Kugel schneidet die Linie zweimal – links und rechts vom Kern.':''}${l>=2&&ax<0?' Die Knotenflächen durch den Kern berühren die Linie nur im Kern.':''}`}
-$('wgo').addEventListener('click',()=>{const c=$('tNd');if(!c.checked){c.checked=true;c.dispatchEvent(new Event('change'))}$('modell').scrollIntoView({behavior:RM?'auto':'smooth'})});
-setStr(1);prepDrum();
-// ===== Gemeinsame Helfer =====
-const HP=6.62607015e-34,ME=9.1093837e-31,QE=1.602176634e-19,CL=299792458;
-const SUPD={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
-const sci=(x,d=3)=>{if(!x)return'0';const e=Math.floor(Math.log10(Math.abs(x))+1e-12),m=x/10**e;return nf(m,d-1)+'·10'+String(e).split('').map(ch=>SUPD[ch]).join('')};
-function vis(id,cb){const el=$(id);let v=false;new IntersectionObserver(es=>{v=es[0].isIntersecting;cb&&cb(v)}).observe(el);return()=>v}
-
-// ===== Kapitel 1: de Broglie =====
-const dbU=$('dbU');
-function upDB(){const U=10**(1+3*dbU.value/100);$('dbUv').textContent=U>=1000?nf(U/1000,U<1e4?2:1)+' kV':nf(U,0)+' V';
- const p=Math.sqrt(2*ME*QE*U),lam=HP/p,pm=lam*1e12;
- $('dbc').innerHTML=`p = √(2·m·e·U) = √(2 · 9,109·10⁻³¹ kg · 1,602·10⁻¹⁹ C · ${sci(U,3)} V) = ${sci(p,3)} kg·m/s<br>λ = h/p = 6,626·10⁻³⁴ J·s / ${sci(p,3)} kg·m/s = <b>${nf(pm,pm<10?2:1)} pm</b><br>${pm<5?'Viel kleiner als die Atomabstände im Kristall – die Beugungsringe liegen sehr eng.':pm<=250?'Ähnlich groß wie die Atomabstände im Kristall (100–200 pm) – deshalb gibt es Beugung.':'Größer als die Atomabstände im Kristall – Beugungsringe wären hier sehr weit.'}`}
-dbU.addEventListener('input',upDB);
-let DBN=3;const DBS=[1,2,3,4,5,3.5];
-function drawRing(t){const n=DBN,amp=RM?1:.72+.28*Math.cos(t*2.2),R=96,A=20*amp,cx=150,cy=150;
- const pt=(th,r)=>`${(cx+r*Math.cos(th)).toFixed(1)},${(cy-r*Math.sin(th)).toFixed(1)}`;
- let d='';for(let q=0;q<=360;q++){const th=q/360*2*Math.PI;d+=(q?'L':'M')+pt(th,R+A*Math.cos(n*th))}
- let s=`<circle cx="${cx}" cy="${cy}" r="${R}" style="fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:5 5"/><circle cx="${cx}" cy="${cy}" r="6" style="fill:var(--ink)"/><text x="${cx}" y="${cy+24}" text-anchor="middle" class="m" style="fill:var(--mute)">Kern</text>`;
- if(Number.isInteger(n))s+=`<path d="${d}Z" style="fill:none;stroke:var(--acc);stroke-width:3.5"/>`;
- else{let d2='';for(let q=0;q<=360;q++){const th=q/360*2*Math.PI;d2+=(q?'L':'M')+pt(th,R+A*Math.cos(n*(th+2*Math.PI)))}
-  s+=`<path d="${d2}" style="fill:none;stroke:var(--pot);stroke-width:2.5;opacity:.6;stroke-dasharray:6 4"/><path d="${d}" style="fill:none;stroke:var(--acc);stroke-width:3.5"/><circle cx="${cx+R+A}" cy="${cy}" r="7" style="fill:none;stroke:#d33;stroke-width:3"/>`}
- $('dbring').innerHTML=s}
-function setDB(n){DBN=n;$('dbch').innerHTML=DBS.map(k=>`<button data-n="${k}" aria-pressed="${k===n}">n = ${nf(k,Number.isInteger(k)?0:1)}</button>`).join('');
- if(Number.isInteger(n)){const r=n*n*A0,l=2*Math.PI*r/n;$('dbt').innerHTML=`<strong>n = ${n}:</strong> Genau ${n} Wellenlänge${n>1?'n':''} passen auf den Umfang: 2π·r = ${n}·λ. Nach jedem Umlauf trifft die Welle wieder auf sich selbst und verstärkt sich – ein erlaubter Zustand. Beim Wasserstoff ist r = n²·52,9 pm = ${nf(r,0)} pm, also λ = 2π·r/n = ${nf(l,0)} pm.`}
- else $('dbt').innerHTML='<strong>n = 3,5 passt nicht:</strong> Nach einem Umlauf trifft ein Wellenberg auf ein Wellental (roter Kreis; gestrichelt der zweite Umlauf). Über viele Umläufe löscht sich die Welle selbst aus – so ein Zustand existiert nicht. Nur ganzzahlige n sind erlaubt: Das ist die Quantisierung.';
- drawRing(0)}
-$('dbch').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setDB(+b.dataset.n)});
-const dbVis=vis('welle');let dbt0=performance.now();(function dl(){if(dbVis()&&!RM)drawRing((performance.now()-dbt0)/1000);requestAnimationFrame(dl)})();
-
-// ===== Kapitel 3: Potenzialtopf =====
-const E1L=Lnm=>HP*HP/(8*ME*(Lnm*1e-9)**2)/QE;
-let TPS=false;
-function drawT(){const el=$('tsvg'),W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;const L=$('tL').value/100,E1=E1L(L);
- const pl=W<520?40:48,pr=10,pt=14,pb=34,x0=-.15,x1=2.15,ym=10.6;
- const X=x=>pl+(x-x0)/(x1-x0)*(W-pl-pr),Y=e=>pt+(ym-e)/ym*(H-pt-pb);
- let s='';for(const t of [0,2,4,6,8,10])s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}" style="stroke:var(--line);stroke-width:${t?1:1.5}"/><text x="${pl-6}" y="${Y(t)+4}" text-anchor="end">${t}</text>`;
- for(const t of [0,.5,1,1.5,2])s+=`<text x="${X(t)}" y="${H-pb+18}" text-anchor="middle">${nf(t,1)}</text>`;
- s+=`<text x="2" y="10">eV</text><text x="${W-pr}" y="${H-2}" text-anchor="end">Ort in nm</text>`;
- s+=`<rect x="${X(0)-12}" y="${pt}" width="12" height="${Y(0)-pt}" style="fill:var(--mute);opacity:.45"/><rect x="${X(L)}" y="${pt}" width="12" height="${Y(0)-pt}" style="fill:var(--mute);opacity:.45"/><line x1="${X(0)}" x2="${X(L)}" y1="${Y(0)}" y2="${Y(0)}" style="stroke:var(--ink);stroke-width:2"/>`;
- const A=Math.max(3,Math.min(26,.42*(Y(E1)-Y(4*E1))));let hid=0,last=1e9;
- for(let n=1;n<=9;n++){const E=n*n*E1;if(E>ym){if(n<=5)hid++;continue}const y=Y(E);let fp='',fn='',ln='';
-  for(let q=0;q<=120;q++){const x=L*q/120,v0=Math.sin(n*Math.PI*q/120),v=TPS?v0*v0:v0,yy=y-A*v;fp+=`${fp?'L':'M'}${X(x).toFixed(1)},${(v>0?yy:y).toFixed(1)}`;fn+=`${fn?'L':'M'}${X(x).toFixed(1)},${(v<0?yy:y).toFixed(1)}`;ln+=`${ln?'L':'M'}${X(x).toFixed(1)},${yy.toFixed(1)}`}
-  s+=`<line x1="${X(0)}" x2="${X(L)}" y1="${y}" y2="${y}" style="stroke:var(--mute);stroke-dasharray:4 4"/><path d="${fp}Z" style="fill:${TPS?'var(--pot)':'var(--pos)'};opacity:.35"/>${TPS?'':`<path d="${fn}Z" style="fill:var(--neg);opacity:.35"/>`}<path d="${ln}" style="fill:none;stroke:var(--ink);stroke-width:2"/>`;
-  if(last-y>=16){const room=X(L)+16+92<W;s+=`<text x="${room?X(L)+16:X(L)-6}" y="${room?y+4:y-6}" text-anchor="${room?'start':'end'}" class="k">n = ${n}: ${fE(E)}</text>`;last=y}}
- if(hid)s+=`<text x="${W-pr}" y="${pt+12}" text-anchor="end">${hid===1?'eine weitere Stufe liegt':hid+' weitere Stufen liegen'} über 10 eV ↑</text>`;
- el.innerHTML=s}
-function upT(){const L=$('tL').value/100,E1=E1L(L),EJ=E1*QE;$('tLv').textContent=nf(L,2)+' nm';
- $('tch').innerHTML=`<button data-v="0" aria-pressed="${!TPS}">ψ (Welle)</button><button data-v="1" aria-pressed="${TPS}">|ψ|² (Aufenthaltswahrscheinlichkeit)</button>`;
- $('ttab').innerHTML='<thead><tr><th>Stufe</th><th class="n">Energie</th><th class="n">Vielfaches</th></tr></thead><tbody>'+[1,2,3,4,5].map(n=>`<tr><td>n = ${n}</td><td class="n">${fE(n*n*E1)}</td><td class="n">${n*n}·E₁</td></tr>`).join('')+'</tbody>';
- $('tcalc').innerHTML=`E₁ = h²/(8·m·L²) = (6,626·10⁻³⁴ J·s)² / (8 · 9,109·10⁻³¹ kg · (${sci(L*1e-9,3)} m)²)<br>= ${sci(EJ,3)} J = <b>${nf(E1,3)} eV</b><br>E₂ = 2²·E₁ = 4 · ${nf(E1,3)} eV = ${nf(4*E1,3)} eV`;
- drawT()}
-$('tL').addEventListener('input',upT);$('tch').addEventListener('click',e=>{const b=e.target.closest('button');if(b){TPS=b.dataset.v==='1';upT()}});
-new ResizeObserver(drawT).observe($('tsvg'));
-// ===== Kapitel 4: Schrödinger (Numerov) =====
-const SN=[1,2,3].map(n=>-RY/n/n);
-const uEx=[r=>r*Math.exp(-r),r=>r*(2-r)*Math.exp(-r/2)/2,r=>r*(27-18*r+2*r*r)*Math.exp(-r/3)/27];
-function numerov(EeV,R=24,h=.01){const E=EeV/27.211386,N=Math.round(R/h),u=new Float64Array(N+1),g=r=>-2*(E+1/r);u[0]=0;u[1]=h-h*h;u[2]=2*h-4*h*h;
- for(let i=2;i<N;i++){const r0=(i-1)*h,r1=i*h,r2=(i+1)*h,k0=g(r0),k1=g(r1),k2=g(r2);u[i+1]=(2*u[i]*(1+5*h*h*k1/12)-u[i-1]*(1-h*h*k0/12))/(1-h*h*k2/12);if(!isFinite(u[i+1])||Math.abs(u[i+1])>1e12){for(let j=i+1;j<=N;j++)u[j]=Math.sign(u[i])*1e12;break}}return{u,h,N}}
-function drawS(){const el=$('ssvg'),E=$('sE').value/100;let k=0;for(let q=1;q<3;q++)if(Math.abs(E-SN[q])<Math.abs(E-SN[k]))k=q;
- const tol=.004*Math.abs(SN[k])+.006,hit=Math.abs(E-SN[k])<=tol,R=24,P=[];let ym=0;for(let j=0;j<=480;j++){const r=R*j/480;ym=Math.max(ym,Math.abs(uEx[k](r)))}ym*=1.4;
- if(hit)for(let j=0;j<=480;j++){const r=R*j/480;P.push([r*A0,uEx[k](r)])}else{const S=numerov(E,R);for(let j=0;j<=S.N;j+=5)P.push([j*S.h*A0,S.u[j]])}
- const end=P[P.length-1][1],up=end>0;
- plot(el,{x0:0,x1:R*A0,y0:-ym,y1:ym,yt:[0],xt:tk(0,R*A0,nice(R*A0/4.4)),fx:t=>nf(t,0),fy:()=>'0',xl:'Abstand vom Kern in pm',yl:'r·ψ(r)',
-  body:(X,Y,W,H,pl,pr,pt,pb)=>{let ln='';for(const [x,v] of P)ln+=`${ln?'L':'M'}${X(x).toFixed(1)},${Y(Math.max(-ym*1.5,Math.min(ym*1.5,v))).toFixed(1)}`;
-   return`<clipPath id="scl"><rect x="${pl}" y="${pt}" width="${W-pl-pr}" height="${H-pt-pb}"/></clipPath><g clip-path="url(#scl)"><path d="${ln}" style="fill:none;stroke:${hit?'var(--pot)':'var(--acc)'};stroke-width:3"/></g>`+(hit?'':`<text class="k" x="${W-pr-4}" y="${up?pt+14:H-pb-8}" text-anchor="end" style="fill:var(--acc)">${up?'↑ explodiert nach oben':'↓ explodiert nach unten'}</text>`)}});
- $('sEv').textContent=nf(E,2)+' eV';
- $('sch').innerHTML=SN.map((v,q)=>`<button data-e="${Math.round(v*100)}" aria-pressed="${hit&&q===k}">${q+1}s: ${nf(v,2)} eV</button>`).join('');
- $('sst').innerHTML=hit?`<strong>Treffer: E = ${nf(SN[k],2)} eV.</strong> Die Welle klingt nach außen ab – eine erlaubte Lösung, der ${k+1}s-Zustand mit ${k} Knoten. Es gilt E<sub>${k+1}</sub> = −13,6 eV/${k+1}² = ${nf(SN[k],2)} eV.`:`<strong>Keine Lösung:</strong> Bei E = ${nf(E,2)} eV schießt die Welle weit draußen nach ${up?'oben':'unten'} weg. Die Energie ist etwas zu ${E<SN[k]?'niedrig':'hoch'} – die nächste erlaubte Energie ist ${nf(SN[k],2)} eV (${k+1}s). Schieb den Regler langsam dorthin und beobachte, wie die Welle umklappt.`}
-$('sE').addEventListener('input',drawS);$('sch').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('sE').value=b.dataset.e;drawS()}});
-new ResizeObserver(drawS).observe($('ssvg'));
-
-// ===== Kapitel 9: Quantenzahlen, Stern-Gerlach =====
-let QN=3,SGM=1;
-function upQ(){$('qch').innerHTML=[1,2,3,4].map(n=>`<button data-n="${n}" aria-pressed="${n===QN}">n = ${n} (${'KLMN'[n-1]})</button>`).join('');
- let g='',terms=[];for(let l=0;l<QN;l++){let bx='';for(let m=-l;m<=l;m++)bx+=`<span class="qm"><span class="qb">↑↓</span>${m}</span>`;terms.push(2*(2*l+1));
-  g+=`<div class="qrow"><span class="ql">l = ${l} (${'spdf'[l]})</span>${bx}<span class="qn">→ ${2*(2*l+1)} Zustände</span></div>`}
- $('qgrid').innerHTML=g+'<p class="small">Die Zahl unter jedem Kästchen ist m. In jedes Kästchen passen genau zwei Elektronen: s = +½ und s = −½.</p>';
- $('qcalc').innerHTML=`Anzahl = Σ 2·(2l + 1) = ${terms.join(' + ')} = <b>${2*QN*QN}</b> = 2·${QN}²<br>Die ${'KLMN'[QN-1]}-Schale fasst also höchstens ${2*QN*QN} Elektronen.`}
-$('qch').addEventListener('click',e=>{const b=e.target.closest('button');if(b){QN=+b.dataset.n;upQ()}});
-function upSG(){$('sgch').innerHTML=`<button data-m="0" aria-pressed="${SGM===0}">Klassische Erwartung</button><button data-m="1" aria-pressed="${SGM===1}">Messung</button>`;
- let s=`<rect x="8" y="74" width="46" height="42" rx="4" style="fill:var(--mute);opacity:.3;stroke:var(--ink)"/><text x="31" y="100" text-anchor="middle">Ag</text><text x="31" y="134" text-anchor="middle" class="m">Ofen</text>
- <line x1="54" x2="150" y1="95" y2="95" style="stroke:var(--acc);stroke-width:3"/><rect x="88" y="70" width="6" height="20" style="fill:var(--ink)"/><rect x="88" y="100" width="6" height="20" style="fill:var(--ink)"/>
- <polygon points="150,36 232,36 232,78 191,90 150,78" style="fill:var(--pos);opacity:.55"/><text x="191" y="62" text-anchor="middle" style="font-weight:700">N</text>
- <rect x="150" y="104" width="82" height="42" style="fill:var(--neg);opacity:.55"/><text x="191" y="131" text-anchor="middle" style="font-weight:700">S</text>
- <text x="191" y="172" text-anchor="middle" class="m">Magnet (inhomogen)</text><rect x="326" y="28" width="8" height="134" style="fill:none;stroke:var(--ink)"/><text x="330" y="182" text-anchor="middle" class="m">Schirm</text>
- <line x1="150" x2="232" y1="95" y2="95" style="stroke:var(--acc);stroke-width:3"/>`;
- if(SGM===0){for(let q=0;q<9;q++){const y=58+q*9.25;s+=`<line x1="232" x2="326" y1="95" y2="${y}" style="stroke:var(--acc);stroke-width:1.5;opacity:.45"/>`}s+=`<rect x="327" y="56" width="6" height="78" style="fill:var(--acc);opacity:.75"/>`}
- else s+=`<line x1="232" x2="326" y1="95" y2="60" style="stroke:var(--acc);stroke-width:3"/><line x1="232" x2="326" y1="95" y2="130" style="stroke:var(--acc);stroke-width:3"/><ellipse cx="330" cy="60" rx="6" ry="9" style="fill:var(--acc)"/><ellipse cx="330" cy="130" rx="6" ry="9" style="fill:var(--acc)"/><text x="316" y="56" text-anchor="end">↑</text><text x="316" y="140" text-anchor="end">↓</text>`;
- $('sgsvg').innerHTML=s;
- $('sgt').innerHTML=SGM===0?'<strong>Klassisch erwartet:</strong> Die kleinen magnetischen Momente der Silberatome zeigen in alle möglichen Richtungen. Jede Ausrichtung würde im inhomogenen Magnetfeld verschieden stark abgelenkt – auf dem Schirm müsste ein durchgehender Streifen entstehen.':'<strong>Gemessen</strong> haben Otto Stern und Walther Gerlach 1922 zwei getrennte Flecken. Die Erklärung kam einige Jahre später: Silber hat ein einziges ungepaartes Elektron (5s¹), und dessen Spin kennt nur zwei Einstellungen – ↑ (s = +½) und ↓ (s = −½). Das ist die vierte Quantenzahl.'}
-$('sgch').addEventListener('click',e=>{const b=e.target.closest('button');if(b){SGM=+b.dataset.m;upSG()}});
-$('pgo').addEventListener('click',()=>{const c=$('noP');if(!c.checked){c.checked=true;c.dispatchEvent(new Event('change'))}$('einfuellen').scrollIntoView({behavior:RM?'auto':'smooth'})});
-
-// ===== Kapitel 10: ganzes Atom in 3D =====
 const ACV=$('acv'),AF=$('afig');let AR=null;
 try{if(window.THREE)AR=new THREE.WebGLRenderer({canvas:ACV,antialias:true,alpha:true})}catch(e){AR=null}
-if(!AR)AF.insertAdjacentHTML('beforeend','<p class="hint" style="top:44%;left:0;right:0;text-align:center;padding:0 20px">Die 3D-Ansicht braucht WebGL.</p>');
+if(!AR)AF.insertAdjacentHTML('beforeend','<p class="busy" style="top:45%;left:0;right:0;text-align:center">Die 3D-Ansicht braucht WebGL.</p>');
 const SUBC={'1s':'#ffd166','2s':'#ff8c42','2p':'#ef476f','3s':'#06d6a0','3p':'#3a86ff','3d':'#b388ff','4s':'#c5e86c','4p':'#00c2d1'};
 let aExt={},aOcc=[],aExtN=0,aSph=[],aJob=0,aGeo={},ascene,acam,agrp,aW=0,aH=0,ayaw=.6,apitch=.35,adrag=false,alx=0,aly=0,adirty=true,AEXT=1,aOn={},aTimer=0;
 if(AR){ascene=new THREE.Scene();acam=new THREE.OrthographicCamera(-1,1,1,-1,.01,100);agrp=new THREE.Group();ascene.add(agrp);ascene.add(acam);const adl=new THREE.DirectionalLight(0xffffff,.8);adl.position.set(-1,1.3,1.2);acam.add(adl);ascene.add(new THREE.AmbientLight(0xffffff,.5));
@@ -1171,14 +478,14 @@ function buildAtom(Z,c){$('abusy')?.remove();const occ=ORD.filter(s=>c[s]);aOcc=
  const rows=[];aExt={};
  for(const s of occ){const Ze=slater(Z,c,s),n=+s[0],l='spd'.indexOf(s[1]),F=field(s,0);aExt[s]=F.r97*.85/Ze;if(!(s in aOn))aOn[s]=true;
   rows.push(`<tr><td><span class="dot" style="--c:${SUBC[s]}"></span>${s}</td><td class="n">${c[s]}</td><td class="n">${nf(Ze,2)}</td><td class="n">${nf((3*n*n-l*(l+1))/(2*Ze)*A0,0)} pm</td></tr>`)}
- $('azt').innerHTML=`<thead><tr><th>Unterschale</th><th class="n">Elektronen</th><th class="n">Z<sub>eff</sub></th><th class="n">mittl. Abstand</th></tr></thead><tbody>${rows.join('')}</tbody>`;
+ void `<thead><tr><th>Unterschale</th><th class="n">Elektronen</th><th class="n">Z<sub>eff</sub></th><th class="n">mittl. Abstand</th></tr></thead><tbody>${rows.join('')}</tbody>`;
  $('ash').innerHTML=occ.map(s=>`<button data-s="${s}" aria-pressed="${aOn[s]}" style="--c:${SUBC[s]}">${s}</button>`).join('');
  aZoomSet();
  if(!AR)return;
  for(const o of aSph){if(o.parent)o.parent.remove(o);o.material.dispose()}aSph=[];
  const jobs=[];for(const s of occ){const Ze=slater(Z,c,s),k=KK[s[1]];for(let i=0;i<k;i++){const ne=NOP?c[s]:(i<Math.min(c[s],k)?1:0)+(i<c[s]-k?1:0);if(ne)jobs.push({s,i,Ze});if(NOP)break}}
  const id=++aJob;let done=0;const total=jobs.length;
- $('azr').textContent=`${total} besetzte${total===1?'s':''} Orbital${total===1?'':'e'}. Jede Fläche umschließt 90 % der Aufenthaltswahrscheinlichkeit eines Orbitals; die Farbe zeigt die Unterschale, die dunklere Hälfte hat ψ < 0. Tippe auf eine Unterschale, um sie aus- oder einzublenden – die Ansicht zoomt automatisch auf die sichtbaren Orbitale.`;
+ void `${total} besetzte${total===1?'s':''} Orbital${total===1?'':'e'}. Jede Fläche umschließt 90 % der Aufenthaltswahrscheinlichkeit eines Orbitals; die Farbe zeigt die Unterschale, die dunklere Hälfte hat ψ < 0. Tippe auf eine Unterschale, um sie aus- oder einzublenden – die Ansicht zoomt automatisch auf die sichtbaren Orbitale.`;
  const step=()=>{if(id!==aJob)return;if(done>=total){$('asb')?.remove();return}
   if(!$('asb'))AF.insertAdjacentHTML('beforeend','<span class="busy" id="asb"></span>');$('asb').textContent=`Orbitale ${done+1}/${total} …`;
   const {s,i,Ze}=jobs[done++],key=s+i;if(!aGeo[key]){const F=field(s,i);aGeo[key]=surface(F,isoAt(F,90).c).map(L=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(L.pos,3));g.setAttribute('normal',new THREE.BufferAttribute(L.nor,3));return{sg:L.sg,g}})}
@@ -1198,22 +505,24 @@ ACV.addEventListener('pointerdown',e=>{adrag=true;alx=e.clientX;aly=e.clientY;AC
 ACV.addEventListener('pointermove',e=>{if(!adrag)return;ayaw+=(e.clientX-alx)*.008;apitch=Math.max(-1.5,Math.min(1.5,apitch+(e.clientY-aly)*.008));alx=e.clientX;aly=e.clientY;adirty=true});
 ACV.addEventListener('pointerup',()=>{adrag=false});ACV.addEventListener('pointercancel',()=>{adrag=false});
 ACV.addEventListener('keydown',e=>{const k={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];if(k){e.preventDefault();ayaw+=k[0];apitch=Math.max(-1.5,Math.min(1.5,apitch+k[1]));adirty=true}});
-const aVis=vis('afig');(function al(){if(AR){if(aVis()&&!RM&&!adrag){ayaw+=.0015;adirty=true}if(adirty&&aW){agrp.rotation.set(apitch,ayaw,0);AR.render(ascene,acam);adirty=false}}requestAnimationFrame(al)})();
+const aVis=vis(AF);(function al(){if(AR){if(aVis()&&!RM&&!adrag){ayaw+=.002;adirty=true}if(adirty&&aW){agrp.rotation.set(apitch,ayaw,0);AR.render(ascene,acam);adirty=false}}requestAnimationFrame(al)})();
 
-upDB();setDB(3);upT();drawS();upQ();upSG();
 
-// ===== Kopfleiste: Menü und aktuelles Kapitel =====
-{const mb=$('mbtn'),ml=$('mlist'),cur=$('curch');
- const close=()=>{ml.hidden=true;mb.setAttribute('aria-expanded','false')};
- mb.addEventListener('click',e=>{e.stopPropagation();const o=ml.hidden;ml.hidden=!o;mb.setAttribute('aria-expanded',String(o));if(o)ml.querySelector('a.on,a')?.focus()});
+
+// ================= Menü und Fortschritt =================
+{const mb=$('mbtn'),ml=$('mlist'),close=()=>{ml.hidden=true;mb.setAttribute('aria-expanded','false')};
+ mb.addEventListener('click',e=>{e.stopPropagation();const o=ml.hidden;ml.hidden=!o;mb.setAttribute('aria-expanded',String(o));if(o)ml.querySelector('a').focus()});
  ml.addEventListener('click',e=>{if(e.target.closest('a'))close()});
  document.addEventListener('click',e=>{if(!ml.hidden&&!e.target.closest('.menu'))close()});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ml.hidden){close();mb.focus()}});
- const links=[...ml.querySelectorAll('a')],secs=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
- const spy=()=>{let k=-1;for(let q=0;q<secs.length;q++)if(secs[q].getBoundingClientRect().top<=110)k=q;
-  links.forEach((a,q)=>a.classList.toggle('on',q===k));cur.innerHTML=k>=0?links[k].innerHTML:''};
- addEventListener('scroll',spy,{passive:true});spy()}
-cfg(8);resize();setOrb('2p',2);requestAnimationFrame(loop);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ml.hidden){close();mb.focus()}})}
+const prog=$('prog');let tick=false;
+function onScroll(){const h=document.documentElement.scrollHeight-innerHeight;prog.style.width=(h>0?scrollY/h*100:0)+'%';pick()}
+addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(()=>{tick=false;onScroll()})}},{passive:true});
+addEventListener('resize',onScroll);
+upFree();activate(0);onScroll();cfg(8);
+// Orbitale der Geschichte vorab im Hintergrund berechnen
+{const pre=[['1s',0],['2s',0],['3s',0],['2p',2],['3d',0],['2p',0],['2p',1]];let q=0;const next=()=>{if(q<pre.length){layer(...pre[q++]);setTimeout(next,60)}};setTimeout(next,600)}
+
 }
 </script>
 </body>

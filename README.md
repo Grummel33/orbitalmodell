@@ -1,6 +1,6 @@
 # Das Orbitalmodell
 
-Interaktive Webseite zum quantenmechanischen Atommodell: vom Elektron als Welle über Potenzialtopf und Schrödinger-Gleichung bis zu den Orbitalen in 3D und dem Aufbau des Periodensystems.
+Interaktive Webseite zum Orbitalmodell: Ein 3D-Atom bleibt stehen, beim Scrollen erklären zwölf kurze Karten das Modell – vom Bohr-Modell über Wellen und Knoten bis zum Pauli-Prinzip. Danach: Periodensystem zum Ausprobieren und ein Vergleich mit dem Bohr-Modell.
 
 Online ansehen: https://grummel33.github.io/orbitalmodell/
 
