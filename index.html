@@ -127,6 +127,22 @@ button{font:inherit;color:inherit}
 .take{margin-top:48px;font-size:clamp(22px,2.8vw,30px);line-height:1.3;letter-spacing:-.015em;max-width:30ch}
 .take b{color:var(--acc);font-weight:600}
 footer{max-width:1200px;margin:0 auto;padding:32px max(5vw,16px) 56px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+.ptw{overflow-x:auto;margin-top:40px;padding:4px 2px 8px}
+.pt{display:grid;grid-template-columns:2em repeat(18,minmax(34px,1fr));gap:4px;min-width:680px}
+.pc{aspect-ratio:1/1.05;border:0;border-radius:8px;background:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:600;font-size:clamp(14px,1.5vw,18px);cursor:pointer;padding:0;line-height:1.05;transition:transform .2s,background .25s,color .25s}
+.pc small{font-size:12px;font-weight:500;color:var(--mute)}
+.pc.s{--c:rgba(240,122,69,.17)}.pc.p{--c:rgba(61,143,192,.17)}.pc.d{--c:rgba(140,140,140,.16)}
+.pc:hover{transform:translateY(-2px)}
+.pc.on{background:var(--ink);color:var(--bg);transform:scale(1.08)}.pc.on small{color:var(--bg)}
+.pl{grid-column:1;display:flex;align-items:center;justify-content:center;color:var(--mute);font-weight:600;font-size:15px}
+.bl{grid-row:1;text-align:center;font-size:13px;color:var(--mute);border-bottom:2px solid var(--c);padding-bottom:4px;align-self:end}
+.ptx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 28px;margin-top:22px;font-size:15px;color:var(--mute)}
+.ptx b{color:var(--ink);font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:7px}
+.pinfo{margin-top:10px;font-size:15px;font-weight:500}.pinfo span{color:var(--mute);font-weight:400}
+.ctrl{margin:16px 0 18px}
+@media(max-width:899px){.ptx{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:520px){.ptx{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:899px){
  .story{display:block}
  .stage{position:sticky;top:54px;height:46vh;z-index:2;border-bottom:1px solid var(--line)}
@@ -190,12 +206,20 @@ footer{max-width:1200px;margin:0 auto;padding:32px max(5vw,16px) 56px;color:var(
 <section class="sec" id="pse">
  <div class="rv">
   <h2>Vom Wasserstoff zum Periodensystem</h2>
-  <p class="lead">Mit mehreren Elektronen werden die Orbitale nacheinander besetzt – von unten nach oben, je zwei pro Orbital.</p>
+  <p class="lead">Mit mehreren Elektronen werden die Orbitale nacheinander besetzt. Daraus ergibt sich die Form des Periodensystems. Tippe auf ein Element.</p>
+ </div>
+ <div class="ptw rv"><div class="pt" id="pt"></div></div>
+ <div class="ptx rv">
+  <p><b>Periode = Schale n.</b> Mit jeder neuen Periode beginnt eine neue Schale: Periode 3 füllt die Schale n = 3.</p>
+  <p><span class="dot" style="--c:rgba(240,122,69,.55)"></span><b>s-Block: 2 Spalten,</b> weil ein s-Orbital 2 Elektronen fasst.</p>
+  <p><span class="dot" style="--c:rgba(61,143,192,.55)"></span><b>p-Block: 6 Spalten</b> – drei p-Orbitale mit je 2 Elektronen.</p>
+  <p><span class="dot" style="--c:rgba(140,140,140,.55)"></span><b>d-Block: 10 Spalten</b> – fünf d-Orbitale mit je 2 Elektronen.</p>
  </div>
  <div class="pse rv">
   <div>
    <div class="el"><span class="z" id="ez"></span><span class="sym" id="es"></span><span class="nm" id="en"></span></div>
-   <div class="ctrl"><button id="mi" aria-label="Vorheriges Element">−</button><input type="range" id="zr" min="1" max="36" value="8" aria-label="Ordnungszahl"><button id="pl" aria-label="Nächstes Element">+</button></div>
+   <div class="pinfo" id="pinfo"></div>
+   <div class="ctrl"><button id="mi" aria-label="Vorheriges Element">−</button><button id="pl" aria-label="Nächstes Element">+</button></div>
    <div class="cfgl" id="c1"></div>
    <div class="cfgs" id="c2"></div>
    <p class="note" id="exc"></p>
@@ -204,14 +228,6 @@ footer{max-width:1200px;margin:0 auto;padding:32px max(5vw,16px) 56px;color:var(
   <div>
    <div class="diag" id="diag"></div>
    <p class="cap">Kästchen = Orbital, Pfeil = Elektron. Höher heißt mehr Energie. Tippe auf ein Kästchen für seine Quantenzahlen.</p>
-  </div>
- </div>
- <div class="atom rv">
-  <div class="afig" id="afig"><canvas id="acv" tabindex="0" aria-label="Alle besetzten Orbitale des Atoms. Ziehen oder Pfeiltasten zum Drehen."></canvas><div class="scale" id="ascale"></div></div>
-  <div class="legend">
-   <h3>Das ganze Atom</h3>
-   <p>Alle besetzten Orbitale gleichzeitig. Tippe auf eine Unterschale, um sie aus- oder einzublenden.</p>
-   <div class="chips" id="ash"></div>
   </div>
  </div>
 </section>
@@ -449,70 +465,31 @@ const EL='H Wasserstoff|He Helium|Li Lithium|Be Beryllium|B Bor|C Kohlenstoff|N 
 const ORD=['1s','2s','2p','3s','3p','4s','3d','4p'],KK={s:1,p:3,d:5},CORE=[[18,'Ar',5],[10,'Ne',3],[2,'He',1]];let NOP=false;
 function conf(Z){let e=Z;const c={};for(const s of ORD){c[s]=Math.min(e,2*KK[s[1]]);e-=c[s]}if(Z===24){c['4s']=1;c['3d']=5}if(Z===29){c['4s']=1;c['3d']=10}return c}
 const fmt=(c,list)=>list.filter(s=>c[s]).map(s=>`${s}<sup>${c[s]}</sup>`).join(' ');
-let SEL=null;
+let SEL=null,CZ=8;
 function qzShow(c){const P=$('qzp');if(!SEL||!c[SEL.s]){P.innerHTML='';return}const {s,i}=SEL,k=KK[s[1]],l='spd'.indexOf(s[1]),n=+s[0],E2=[];if(i<Math.min(c[s],k))E2.push(1);if(i<c[s]-k)E2.push(-1);
  P.innerHTML=`Kästchen ${s}, m = ${i-l}<table><thead><tr><th></th><th>n</th><th>l</th><th>m</th><th>s</th></tr></thead><tbody>${E2.map(sp=>`<tr><td>${sp>0?'↑':'↓'}</td><td>${n}</td><td>${l}</td><td>${i-l}</td><td>${sp>0?'+½':'−½'}</td></tr>`).join('')}</tbody></table>${E2.length===2?'Nur der Spin ist verschieden – mehr passen nicht hinein.':''}`}
 function cfg(Z){const c=conf(Z),p=Z>1?conf(Z-1):{},[sym,nm]=EL[Z-1];
- $('ez').textContent=Z;$('es').textContent=sym;$('en').textContent=nm;$('zr').value=Z;
+ CZ=Z;$('ez').textContent=Z;$('es').textContent=sym;$('en').textContent=nm;ptSel(Z);
  $('c1').innerHTML=fmt(c,ORD);const core=CORE.find(x=>x[0]<Z);$('c2').innerHTML=core?`kurz: [${core[1]}] `+fmt(c,ORD.slice(core[2])):'';
  $('exc').textContent=Z===24?'Ausnahme: 4s¹ 3d⁵ – eine halb volle d-Unterschale ist besonders stabil.':Z===29?'Ausnahme: 4s¹ 3d¹⁰ – eine volle d-Unterschale ist besonders stabil.':[2,10,18,36].includes(Z)?'Edelgas: alle Unterschalen voll.':Z===7?'Hundsche Regel: Erst einzeln besetzen, dann paaren.':'';
  if(SEL&&!c[SEL.s])SEL=null;
  $('diag').innerHTML=ORD.map((s,idx)=>{const k=KK[s[1]],L='spd'.indexOf(s[1]),q=p[s]||0;let bx='';
   for(let i=0;i<k;i++){const u=i<Math.min(c[s],k),d=i<c[s]-k;bx+=`<button class="bx${SEL&&SEL.s===s&&SEL.i===i?' sel':''}" data-s="${s}" data-i="${i}" aria-label="${s}, m = ${i-L}: ${(u?1:0)+(d?1:0)} Elektronen">${u?`<i class="${i<Math.min(q,k)?'':'new'}">↑</i>`:''}${d?`<i class="${i<q-k?'':'new'}">↓</i>`:''}</button>`}
   return`<div class="row${c[s]?'':' empty'}" style="grid-row:${8-idx};grid-column:${L+1}"><button class="lb" data-s="${s}" aria-label="${s}-Orbital oben im Modell zeigen">${s}</button>${bx}</div>`}).join('');
- qzShow(c);atomSoon(Z,c)}
-$('diag').addEventListener('click',e=>{const bx=e.target.closest('.bx');if(bx){const Z=+$('zr').value;if(!conf(Z)[bx.dataset.s])return;SEL={s:bx.dataset.s,i:+bx.dataset.i};cfg(Z);return}
+ qzShow(c)}
+$('diag').addEventListener('click',e=>{const bx=e.target.closest('.bx');if(bx){const Z=CZ;if(!conf(Z)[bx.dataset.s])return;SEL={s:bx.dataset.s,i:+bx.dataset.i};cfg(Z);return}
  const b=e.target.closest('.lb');if(!b)return;FS.o=b.dataset.s;FS.i=FS.o[1]==='p'?2:0;upFree();$('frei').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})});
-$('zr').addEventListener('input',e=>cfg(+e.target.value));
-$('mi').addEventListener('click',()=>cfg(Math.max(1,+$('zr').value-1)));
-$('pl').addEventListener('click',()=>cfg(Math.min(36,+$('zr').value+1)));
-
-const ACV=$('acv'),AF=$('afig');let AR=null;
-try{if(window.THREE)AR=new THREE.WebGLRenderer({canvas:ACV,antialias:true,alpha:true})}catch(e){AR=null}
-if(!AR)AF.insertAdjacentHTML('beforeend','<p class="busy" style="top:45%;left:0;right:0;text-align:center">Die 3D-Ansicht braucht WebGL.</p>');
-const SUBC={'1s':'#ffd166','2s':'#ff8c42','2p':'#ef476f','3s':'#06d6a0','3p':'#3a86ff','3d':'#b388ff','4s':'#c5e86c','4p':'#00c2d1'};
-let aExt={},aOcc=[],aExtN=0,aSph=[],aJob=0,aGeo={},ascene,acam,agrp,aW=0,aH=0,ayaw=.6,apitch=.35,adrag=false,alx=0,aly=0,adirty=true,AEXT=1,aOn={},aTimer=0;
-if(AR){ascene=new THREE.Scene();acam=new THREE.OrthographicCamera(-1,1,1,-1,.01,100);agrp=new THREE.Group();ascene.add(agrp);ascene.add(acam);const adl=new THREE.DirectionalLight(0xffffff,.8);adl.position.set(-1,1.3,1.2);acam.add(adl);ascene.add(new THREE.AmbientLight(0xffffff,.5));
- agrp.add(new THREE.Mesh(new THREE.SphereGeometry(1,12,8),new THREE.MeshBasicMaterial({color:0x333333})))}
-function slater(Z,c,s){const n=+s[0],d=s[1]==='d';if(NOP)return Z-.3*(Z-1);
- const grp=x=>x[1]==='d'?x:x[0]+'sp',g=grp(s),same=ORD.filter(x=>grp(x)===g).reduce((a,x)=>a+c[x],0);let S=0;
- if(d){S=.35*(same-1)+ORD.filter(x=>['1s','2s','2p','3s','3p'].includes(x)).reduce((a,x)=>a+c[x],0)}
- else{S=(n===1?.3:.35)*(same-1);for(const x of ORD){if(grp(x)===g)continue;const nx=+x[0];if(nx===n-1)S+=.85*c[x];else if(nx<n-1)S+=c[x]}}
- return Z-S}
-function buildAtom(Z,c){$('abusy')?.remove();const occ=ORD.filter(s=>c[s]);aOcc=occ;const cN=conf(Z);let extN=.5;{const sv=NOP;NOP=false;for(const s of ORD.filter(x=>cN[x]))extN=Math.max(extN,field(s,0).r97*.85/slater(Z,cN,s));NOP=sv}aExtN=extN;
- const rows=[];aExt={};
- for(const s of occ){const Ze=slater(Z,c,s),n=+s[0],l='spd'.indexOf(s[1]),F=field(s,0);aExt[s]=F.r97*.85/Ze;if(!(s in aOn))aOn[s]=true;
-  rows.push(`<tr><td><span class="dot" style="--c:${SUBC[s]}"></span>${s}</td><td class="n">${c[s]}</td><td class="n">${nf(Ze,2)}</td><td class="n">${nf((3*n*n-l*(l+1))/(2*Ze)*A0,0)} pm</td></tr>`)}
- void `<thead><tr><th>Unterschale</th><th class="n">Elektronen</th><th class="n">Z<sub>eff</sub></th><th class="n">mittl. Abstand</th></tr></thead><tbody>${rows.join('')}</tbody>`;
- $('ash').innerHTML=occ.map(s=>`<button data-s="${s}" aria-pressed="${aOn[s]}" style="--c:${SUBC[s]}">${s}</button>`).join('');
- aZoomSet();
- if(!AR)return;
- for(const o of aSph){if(o.parent)o.parent.remove(o);o.material.dispose()}aSph=[];
- const jobs=[];for(const s of occ){const Ze=slater(Z,c,s),k=KK[s[1]];for(let i=0;i<k;i++){const ne=NOP?c[s]:(i<Math.min(c[s],k)?1:0)+(i<c[s]-k?1:0);if(ne)jobs.push({s,i,Ze});if(NOP)break}}
- const id=++aJob;let done=0;const total=jobs.length;
- void `${total} besetzte${total===1?'s':''} Orbital${total===1?'':'e'}. Jede Fläche umschließt 90 % der Aufenthaltswahrscheinlichkeit eines Orbitals; die Farbe zeigt die Unterschale, die dunklere Hälfte hat ψ < 0. Tippe auf eine Unterschale, um sie aus- oder einzublenden – die Ansicht zoomt automatisch auf die sichtbaren Orbitale.`;
- const step=()=>{if(id!==aJob)return;if(done>=total){$('asb')?.remove();return}
-  if(!$('asb'))AF.insertAdjacentHTML('beforeend','<span class="busy" id="asb"></span>');$('asb').textContent=`Orbitale ${done+1}/${total} …`;
-  const {s,i,Ze}=jobs[done++],key=s+i;if(!aGeo[key]){const F=field(s,i);aGeo[key]=surface(F,isoAt(F,90).c).map(L=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(L.pos,3));g.setAttribute('normal',new THREE.BufferAttribute(L.nor,3));return{sg:L.sg,g}})}
-  for(const {sg,g} of aGeo[key]){const col=new THREE.Color(SUBC[s]);if(sg<0)col.multiplyScalar(.62);const m=new THREE.Mesh(g,new THREE.MeshPhongMaterial({color:col,transparent:true,opacity:.55,depthWrite:false,side:THREE.DoubleSide,shininess:45,specular:0x333333}));m.scale.setScalar(1/Ze);m.renderOrder=100-Math.round(aExt[s]*10);m.userData.s=s;m.visible=aOn[s];agrp.add(m);aSph.push(m)}
-  adirty=true;setTimeout(step,0)};
- setTimeout(step,30);aFit();adirty=true}
-function aZoomSet(){const v=aOcc.filter(s=>aOn[s]),all=v.length===aOcc.length;AEXT=(v.length?Math.max(...v.map(s=>aExt[s]),all?aExtN:0):Math.max(.5,...aOcc.map(s=>aExt[s])))*1.08;if(agrp)agrp.children[0].scale.setScalar(AEXT*.012)}
-function atomSoon(Z,c){clearTimeout(aTimer);if(!$('abusy'))AF.insertAdjacentHTML('beforeend','<span class="busy" id="abusy">Berechne …</span>');aTimer=setTimeout(()=>buildAtom(Z,c),120)}
-function aFit(){if(!AR||!aW)return;const e=AEXT;if(aW>=aH){acam.top=e;acam.bottom=-e;acam.right=e*aW/aH;acam.left=-acam.right}else{acam.right=e;acam.left=-e;acam.top=e*aH/aW;acam.bottom=-acam.top}
- acam.position.set(0,0,4*e);acam.near=.01*e;acam.far=10*e;acam.updateProjectionMatrix();
- const ppu=Math.min(aW,aH)/2/e,want=e*A0/2.5,len=[5,10,20,50,100,200,500].reduce((a,c)=>Math.abs(c-want)<Math.abs(a-want)?c:a);
- $('ascale').innerHTML=`<i style="width:${(len/A0*ppu).toFixed(0)}px"></i>${len} pm`}
-function aResize(){aW=AF.clientWidth;aH=AF.clientHeight;if(AR){AR.setPixelRatio(Math.min(2,devicePixelRatio||1));AR.setSize(aW,aH,false)}aFit();adirty=true}
-new ResizeObserver(aResize).observe(AF);
-$('ash').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset.s;aOn[s]=!aOn[s];b.setAttribute('aria-pressed',aOn[s]);for(const o of aSph)if(o.userData.s===s)o.visible=aOn[s];aZoomSet();aFit();adirty=true});
-ACV.addEventListener('pointerdown',e=>{adrag=true;alx=e.clientX;aly=e.clientY;ACV.setPointerCapture(e.pointerId)});
-ACV.addEventListener('pointermove',e=>{if(!adrag)return;ayaw+=(e.clientX-alx)*.008;apitch=Math.max(-1.5,Math.min(1.5,apitch+(e.clientY-aly)*.008));alx=e.clientX;aly=e.clientY;adirty=true});
-ACV.addEventListener('pointerup',()=>{adrag=false});ACV.addEventListener('pointercancel',()=>{adrag=false});
-ACV.addEventListener('keydown',e=>{const k={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];if(k){e.preventDefault();ayaw+=k[0];apitch=Math.max(-1.5,Math.min(1.5,apitch+k[1]));adirty=true}});
-const aVis=vis(AF);(function al(){if(AR){if(aVis()&&!RM&&!adrag){ayaw+=.002;adirty=true}if(adirty&&aW){agrp.rotation.set(apitch,ayaw,0);AR.render(ascene,acam);adirty=false}}requestAnimationFrame(al)})();
-
-
+$('mi').addEventListener('click',()=>cfg(Math.max(1,CZ-1)));
+$('pl').addEventListener('click',()=>cfg(Math.min(36,CZ+1)));
+const pGrp=Z=>Z===1?1:Z===2?18:Z<=4?Z-2:Z<=10?Z+8:Z<=12?Z-10:Z<=18?Z:Z-18,pPer=Z=>Z<=2?1:Z<=10?2:Z<=18?3:4,pBlk=Z=>{const g=pGrp(Z);return Z===2||g<=2?'s':g>=13?'p':'d'};
+{let h='<span class="pl" style="grid-row:1">n</span><span class="bl" style="grid-column:2/4;--c:rgba(240,122,69,.6)">s-Block</span><span class="bl" style="grid-column:4/14;--c:rgba(140,140,140,.6)">d-Block</span><span class="bl" style="grid-column:14/20;--c:rgba(61,143,192,.6)">p-Block</span>';
+ for(let q=1;q<=4;q++)h+=`<span class="pl" style="grid-row:${q+1}">${q}</span>`;
+ for(let Z=1;Z<=36;Z++)h+=`<button class="pc ${pBlk(Z)}" data-z="${Z}" style="grid-column:${pGrp(Z)+1};grid-row:${pPer(Z)+1}" aria-label="${EL[Z-1][1]}, Ordnungszahl ${Z}"><small>${Z}</small>${EL[Z-1][0]}</button>`;
+ $('pt').innerHTML=h}
+$('pt').addEventListener('click',e=>{const b=e.target.closest('.pc');if(b)cfg(+b.dataset.z)});
+function ptSel(Z){document.querySelectorAll('.pc').forEach(b=>{const z=+b.dataset.z;b.classList.toggle('on',z===Z);b.classList.toggle('past',z<Z)});
+ const b=pBlk(Z),pe=pPer(Z),last=Z===24||Z===29?'3d':ORD.filter(s=>conf(Z)[s]).pop();
+ $('pinfo').innerHTML=`Periode ${pe} · Schale n = ${pe} · ${b}-Block<br><span>Zuletzt gefüllt: ${last}</span>`}
 
 // ================= Menü und Fortschritt =================
 {const mb=$('mbtn'),ml=$('mlist'),close=()=>{ml.hidden=true;mb.setAttribute('aria-expanded','false')};
